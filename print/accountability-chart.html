@@ -84,9 +84,64 @@
     .open-items li { margin-bottom: 4px; break-inside: avoid; }
     .footnote { margin: 8px 0 0; }
     .muted { color: #5f5f5b; }
+    /* Placed names (print as well as screen). */
+    .seat .slot { position: relative; display: flex; align-items: center; justify-content: center; padding: 4px 6px; }
+    .seat .slot .placed { max-width: 100%; display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 1px solid #d3d9e1; border-left: 4px solid var(--gold); border-radius: 4px; padding: 3px 6px; font-family: 'Archivo Narrow', sans-serif; font-weight: 600; font-size: 13px; line-height: 1.15; color: var(--ink); cursor: grab; touch-action: none; user-select: none; }
+    .seat .slot .placed span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .seat .slot .placed button { flex: none; border: 0; background: none; color: #8a8a86; font-size: 13px; line-height: 1; padding: 0 0 0 2px; cursor: pointer; }
+    .seat.drop-hover { box-shadow: 0 0 0 3px var(--gold); }
+    .seat.drop-hover .slot { background: rgba(253, 224, 7, 0.12); }
+
+    /* Roster drawer (screen only). */
+    .roster-toggle { position: fixed; top: 16px; right: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #c9d2dc; background: #fff; color: var(--navy); border-radius: 10px; padding: 9px 14px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+    .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 320px; max-width: 92vw; z-index: 60; background: #fff; box-shadow: -6px 0 24px rgba(0,0,0,.18); display: flex; flex-direction: column; transform: translateX(105%); transition: transform .22s ease; }
+    .drawer.open { transform: none; }
+    .drawer-head { padding: 14px 14px 10px; border-bottom: 1px solid #e3e7ec; }
+    .drawer-head .row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .drawer-head h2 { margin: 0; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 15px; color: var(--navy); }
+    .drawer-head .close { border: 0; background: none; font-size: 22px; line-height: 1; color: #5f5f5b; cursor: pointer; padding: 2px 6px; }
+    .drawer-head input { width: 100%; border: 1px solid #c9d2dc; border-radius: 8px; padding: 9px 11px; font-family: 'Archivo Narrow', sans-serif; font-size: 15px; outline: none; }
+    .drawer-head input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(5,78,156,.15); }
+    .drawer-head .hint { margin: 8px 0 0; font-size: 12.5px; color: #5f5f5b; }
+    .drawer-list { flex: 1; overflow-y: auto; padding: 8px 14px 14px; }
+    .drawer-list h3 { margin: 12px 0 5px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); }
+    .chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid #d3d9e1; border-left: 4px solid var(--gold); border-radius: 6px; padding: 7px 9px; margin-bottom: 6px; background: #fff; cursor: grab; touch-action: none; user-select: none; }
+    .chip:hover { border-color: var(--navy); border-left-color: var(--gold); }
+    .chip .nm { font-weight: 600; font-size: 14.5px; color: var(--ink); }
+    .chip .rl { font-size: 12px; color: #5f5f5b; }
+    .chip .count { flex: none; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 10px; color: #fff; background: var(--navy); border-radius: 10px; padding: 2px 7px; }
+    .chip.placed-chip { opacity: .55; }
+    .drawer-empty { color: #5f5f5b; font-size: 13.5px; padding: 10px 2px; }
+    .drawer-foot { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid #e3e7ec; }
+    .drawer-foot button { flex: 1; border: 1px solid #c9d2dc; background: #fff; border-radius: 8px; padding: 8px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 12px; color: var(--navy); cursor: pointer; }
+    .drawer-foot button.danger { color: #b0461e; }
+    .drag-ghost { position: fixed; z-index: 100; pointer-events: none; transform: translate(-50%, -60%); border: 1px solid var(--navy); border-left: 4px solid var(--gold); border-radius: 6px; background: #fff; padding: 6px 10px; font-family: 'Archivo Narrow', sans-serif; font-weight: 600; font-size: 14px; color: var(--ink); box-shadow: 0 6px 18px rgba(0,0,0,.22); white-space: nowrap; }
+    body.dragging, body.dragging * { cursor: grabbing !important; }
+    @media print {
+        .page { zoom: 1 !important; }
+        .roster-toggle, .drawer, .drag-ghost { display: none !important; }
+        .seat .slot .placed { border-color: #d3d9e1; }
+        .seat .slot .placed button { display: none; }
+    }
 </style>
 </head>
 <body>
+<button type="button" class="roster-toggle" id="roster-toggle" aria-expanded="false" aria-controls="roster-drawer">&#9776; Roster</button>
+<aside class="drawer" id="roster-drawer" aria-label="Roster">
+    <div class="drawer-head">
+        <div class="row">
+            <h2>Roster</h2>
+            <button type="button" class="close" id="roster-close" aria-label="Close roster">&times;</button>
+        </div>
+        <input type="search" id="roster-search" placeholder="Search names or roles..." autocomplete="off">
+        <p class="hint">Drag a name onto a position's blank space. Drag a placed name to move it, or back here to remove it.</p>
+    </div>
+    <div class="drawer-list" id="roster-list"></div>
+    <div class="drawer-foot">
+        <button type="button" id="roster-fill">Fill from roster</button>
+        <button type="button" class="danger" id="roster-clear">Clear all</button>
+    </div>
+</aside>
 <div class="page" id="page">
     <div class="chart" id="chart">
         <div class="header">
@@ -401,13 +456,231 @@
         chart.style.top = Math.max(0, (ph - h * s) / 2) + 'px';
         document.documentElement.dataset.scale = s.toFixed(4);
         document.documentElement.dataset.ready = '1';
+        fitScreen();
     };
 
-    const go = () => { draw(); fit(); };
+    // On screen, shrink the page preview to the window width (print ignores this).
+    const fitScreen = () => {
+        const page = document.getElementById('page');
+        const pw = (paper.w - 2 * MARGIN_IN) * 96;
+        page.style.zoom = String(Math.min(1, (window.innerWidth - 32) / pw));
+    };
+    window.addEventListener('resize', fitScreen);
+    window.addEventListener('beforeprint', () => { document.getElementById('page').style.zoom = '1'; });
+    window.addEventListener('afterprint', fitScreen);
+
+    const go = () => { draw(); fit(); window.dispatchEvent(new Event('chart-ready')); };
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => {
         const img = document.querySelector('.header img');
         if (img.complete) go(); else { img.onload = go; img.onerror = go; }
     });
+})();
+</script>
+<script>
+// Roster drawer: drag names onto seats. Placements are saved in this browser only.
+(() => {
+    const STORE_KEY = 'accountability-chart-placements-v1';
+    const seatById = Object.fromEntries(SEATS.map(s => [s.id, s]));
+
+    // People: everyone in a seat on the roster, plus people named in open items.
+    const people = [];
+    const addPerson = (name, role, group) => {
+        if (!name || people.some(p => p.name === name)) return;
+        people.push({ name, role, group });
+    };
+    SEATS.forEach(s => addPerson(s.person, s.title, s.team));
+    // Same person in more than one seat: list every roster seat as the hint.
+    people.forEach(p => {
+        const roles = SEATS.filter(s => s.person === p.name).map(s => s.title);
+        if (roles.length > 1) p.role = roles.join(' · ');
+    });
+    const PENDING = [
+        ['Hailey Dolmseth', 'Records (open item 1)'],
+        ['Patrick Mercurio', 'DME-adjacent role (open item 2)'],
+        ['Danica Siquioco', 'Virtual assistant (open item 3)'],
+        ['Ritchie Latasa', 'Virtual assistant (open item 3)'],
+        ['Joseph G Smith, DNP', 'Sleep medicine (open item 4)'],
+        ['Laetixia Dujon', 'Sleep medicine MA (open item 4)'],
+        ['Mary Abastillas', 'Sleep medicine MA (open item 4)'],
+        ['Evelyn Simington', 'Clinical assistant (open item 5)'],
+        ['Jaylen Smith', 'Clinical assistant, new hire (open item 5)'],
+        ['Dayton', 'Front desk seat (open item 6)']
+    ];
+    PENDING.forEach(([name, role]) => addPerson(name, role, 'Placement pending'));
+
+    let placements = {};
+    try { placements = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch { placements = {}; }
+    Object.keys(placements).forEach(id => { if (!seatById[id] || !placements[id]) delete placements[id]; });
+    const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(placements)); } catch { /* storage unavailable */ } };
+
+    const drawer = document.getElementById('roster-drawer');
+    const toggle = document.getElementById('roster-toggle');
+    const search = document.getElementById('roster-search');
+    const list = document.getElementById('roster-list');
+    const setOpen = (open) => {
+        drawer.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.style.visibility = open ? 'hidden' : '';
+        if (open) setTimeout(() => search.focus(), 120);
+    };
+    toggle.addEventListener('click', () => setOpen(true));
+    document.getElementById('roster-close').addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+
+    const countFor = (name) => Object.values(placements).filter(n => n === name).length;
+
+    const renderList = () => {
+        const q = search.value.trim().toLowerCase();
+        list.innerHTML = '';
+        const groups = [];
+        people.forEach(p => {
+            if (q && !(p.name.toLowerCase().includes(q) || p.role.toLowerCase().includes(q) || p.group.toLowerCase().includes(q))) return;
+            let g = groups.find(x => x.name === p.group);
+            if (!g) { g = { name: p.group, items: [] }; groups.push(g); }
+            g.items.push(p);
+        });
+        if (!groups.length) {
+            const empty = document.createElement('div');
+            empty.className = 'drawer-empty';
+            empty.textContent = 'No names match your search.';
+            list.appendChild(empty);
+            return;
+        }
+        groups.forEach(g => {
+            const h = document.createElement('h3');
+            h.textContent = g.name;
+            list.appendChild(h);
+            g.items.forEach(p => {
+                const chip = document.createElement('div');
+                const n = countFor(p.name);
+                chip.className = 'chip' + (n ? ' placed-chip' : '');
+                chip.dataset.name = p.name;
+                chip.innerHTML = '<div><div class="nm"></div><div class="rl"></div></div>';
+                chip.querySelector('.nm').textContent = p.name;
+                chip.querySelector('.rl').textContent = p.role;
+                if (n) {
+                    const c = document.createElement('span');
+                    c.className = 'count';
+                    c.textContent = n > 1 ? `Placed ×${n}` : 'Placed';
+                    chip.appendChild(c);
+                }
+                chip.addEventListener('pointerdown', e => startDrag(e, p.name, null));
+                list.appendChild(chip);
+            });
+        });
+    };
+    search.addEventListener('input', renderList);
+
+    const renderSeats = () => {
+        document.querySelectorAll('.seat[data-id]').forEach(seat => {
+            const slot = seat.querySelector('.slot');
+            slot.innerHTML = '';
+            const name = placements[seat.dataset.id];
+            if (!name) return;
+            const tag = document.createElement('div');
+            tag.className = 'placed';
+            tag.title = 'Drag to move, or drag back to the roster to remove';
+            tag.innerHTML = '<span></span><button type="button" aria-label="Remove">&times;</button>';
+            tag.querySelector('span').textContent = name;
+            tag.querySelector('button').addEventListener('pointerdown', e => e.stopPropagation());
+            tag.querySelector('button').addEventListener('click', e => {
+                e.stopPropagation();
+                delete placements[seat.dataset.id];
+                save(); render();
+            });
+            tag.addEventListener('pointerdown', e => startDrag(e, name, seat.dataset.id));
+            slot.appendChild(tag);
+        });
+    };
+    const render = () => { renderSeats(); renderList(); };
+
+    // Pointer-based drag so it works with mouse, pen and touch.
+    let drag = null;
+    const seatAt = (x, y) => {
+        const el = document.elementFromPoint(x, y);
+        return el ? el.closest('.seat[data-id]') : null;
+    };
+    const overDrawer = (x, y) => {
+        const el = document.elementFromPoint(x, y);
+        return !!(el && el.closest('#roster-drawer'));
+    };
+    function startDrag(e, name, fromSeat) {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        drag = { name, fromSeat, startX: e.clientX, startY: e.clientY, moved: false, ghost: null, hover: null, pointerId: e.pointerId };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onCancel);
+    }
+    function onMove(e) {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        if (!drag.moved) {
+            if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 5) return;
+            drag.moved = true;
+            drag.ghost = document.createElement('div');
+            drag.ghost.className = 'drag-ghost';
+            drag.ghost.textContent = drag.name;
+            document.body.appendChild(drag.ghost);
+            document.body.classList.add('dragging');
+            // On narrow screens the drawer covers the chart, so tuck it away while dragging from it.
+            if (!drag.fromSeat && window.innerWidth < 900) drawer.classList.remove('open');
+        }
+        drag.ghost.style.left = e.clientX + 'px';
+        drag.ghost.style.top = e.clientY + 'px';
+        const seat = seatAt(e.clientX, e.clientY);
+        if (seat !== drag.hover) {
+            if (drag.hover) drag.hover.classList.remove('drop-hover');
+            drag.hover = seat;
+            if (seat) seat.classList.add('drop-hover');
+        }
+    }
+    function finish() {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onCancel);
+        if (drag && drag.ghost) drag.ghost.remove();
+        if (drag && drag.hover) drag.hover.classList.remove('drop-hover');
+        document.body.classList.remove('dragging');
+        if (drag && !drag.fromSeat && drag.moved && window.innerWidth < 900) setOpen(true);
+        drag = null;
+    }
+    function onUp(e) {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        if (drag.moved) {
+            const seat = seatAt(e.clientX, e.clientY);
+            if (seat) {
+                const to = seat.dataset.id;
+                if (drag.fromSeat && drag.fromSeat !== to) {
+                    // Moving between seats swaps with whoever is already there.
+                    const displaced = placements[to];
+                    if (displaced) placements[drag.fromSeat] = displaced; else delete placements[drag.fromSeat];
+                }
+                placements[to] = drag.name;
+            } else if (drag.fromSeat && overDrawer(e.clientX, e.clientY)) {
+                delete placements[drag.fromSeat];
+            }
+            save();
+            render();
+        }
+        finish();
+    }
+    function onCancel() { finish(); }
+
+    document.getElementById('roster-fill').addEventListener('click', () => {
+        if (Object.keys(placements).length && !confirm('Replace the names on the chart with the current roster?')) return;
+        placements = {};
+        SEATS.forEach(s => { if (s.person) placements[s.id] = s.person; });
+        save(); render();
+    });
+    document.getElementById('roster-clear').addEventListener('click', () => {
+        if (!Object.keys(placements).length) return;
+        if (!confirm('Remove every name from the chart?')) return;
+        placements = {};
+        save(); render();
+    });
+
+    if (document.documentElement.dataset.ready === '1') render();
+    else window.addEventListener('chart-ready', render, { once: true });
 })();
 </script>
 </body>
