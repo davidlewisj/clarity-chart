@@ -254,25 +254,27 @@
 
     // Grid placement: [id, col, row, kind, colSpan]. Rows: 1 = supervisors/managers, 2 = leads, 3+ = team seats.
     // One band so every tier sits on one line. Groups that would run too wide stack in a column.
-    const BAND1 = { cols: 15, rows: 7, items: [
+    const BAND1 = { cols: 14, rows: 7, items: [
         ['fo-mgr', 1, 1, 'sup', 5],
         ['fo-bv-lead', 1, 2, 'lead'], ['fo-fw-lead', 2, 2, 'lead'], ['fo-sd-lead', 3, 2, 'lead'], ['fo-nps-lead', 4, 2, 'lead'],
         ['fo-bv-rec1', 1, 3], ['fo-bv-rec2', 1, 4],
-        ['fo-fw-rec1', 2, 3], ['fo-sd-rec1', 3, 3], ['fo-nps-1', 4, 3],
-        ['fo-sched', 5, 3], ['fo-va1', 5, 4], ['fo-va2', 5, 5], ['tbd-dayton', 5, 6, 'tbd'],
+        ['fo-fw-rec1', 2, 3], ['fo-fw-rec2', 2, 4],
+        ['fo-sd-rec1', 3, 3], ['fo-sd-rec2', 3, 4],
+        ['fo-nps-1', 4, 3],
+        ['fo-sched', 5, 3], ['fo-va1', 5, 4], ['fo-va2', 5, 5],
         ['tc-sup', 6, 1, 'sup'], ['tc-bv', 6, 3], ['tc-fw', 6, 4],
         ['ins-lead', 7, 2, 'lead'], ['ins-1', 7, 3],
         ['cl-sup', 8, 1, 'sup', 3],
-        ['cl-bv-lead', 8, 2, 'lead'], ['cl-lead', 9, 2, 'lead'],
-        ['cl-sd-a1', 10, 3], ['cl-sd-a2', 10, 4], ['cl-sd-a3', 10, 5], ['tbd-clinical', 10, 6, 'tbd'],
-        ['bl-sup', 11, 1, 'sup', 2],
+        ['cl-bv-lead', 8, 2, 'lead'], ['cl-bv-a1', 8, 3], ['cl-bv-a2', 8, 4],
+        ['cl-lead', 9, 2, 'lead'], ['cl-sd-a1', 9, 3], ['cl-sd-a2', 9, 4], ['cl-sd-a3', 9, 5],
+        ['cl-fw-lead', 10, 2, 'lead'], ['cl-fw-a1', 10, 3], ['cl-fw-a2', 10, 4],
+        ['bl-sup', 11, 1, 'sup'],
         ['bl-lead', 11, 2, 'lead'], ['bl-1', 11, 3], ['bl-2', 11, 4], ['bl-3', 11, 5],
-        ['bl-dme', 12, 3],
-        ['dd', 13, 1, 'sup'],
-        ['dp-sd1', 13, 3], ['dp-sd2', 13, 4], ['dp-sd3', 13, 5], ['dp-bf1', 13, 6], ['dp-bf2', 13, 7],
-        ['sa-liaison', 14, 3], ['sa-ap', 14, 4], ['sa-lab', 14, 5],
-        ['tbd-sleep', 15, 1, 'tbd'],
-        ['tbd-haley', 15, 3, 'tbd'], ['tbd-patrick', 15, 4, 'tbd'], ['tbd-vas', 15, 5, 'tbd']
+        ['dd', 12, 1, 'sup'],
+        ['dp-sd1', 12, 3], ['dp-sd2', 12, 4], ['dp-sd3', 12, 5], ['dp-bf1', 12, 6], ['dp-bf2', 12, 7],
+        ['sa-liaison', 13, 3], ['sa-ap', 13, 4], ['sa-lab', 13, 5], ['bl-dme', 13, 6],
+        ['tbd-sleep', 14, 1, 'tbd'],
+        ['tbd-haley', 14, 3, 'tbd'], ['tbd-patrick', 14, 4, 'tbd'], ['tbd-vas', 14, 5, 'tbd'], ['tbd-clinical', 14, 6, 'tbd']
     ]};
 
     const buildBand = (el, spec) => {
@@ -292,21 +294,25 @@
     const LINKS = [
         ['um', 'fo-mgr', 'report'], ['um', 'tc-sup', 'report'], ['um', 'ins-lead', 'report'],
         ['um', 'cl-sup', 'report'], ['um', 'bl-sup', 'report'], ['um', 'dd', 'report'],
-        ['um', 'sa-liaison', 'report'], ['um', 'sa-ap', 'report'], ['um', 'sa-lab', 'report'],
+        ['um', 'sa-liaison', 'report'], ['um', 'sa-ap', 'report'], ['um', 'sa-lab', 'report'], ['um', 'bl-dme', 'report'],
 
         ['fo-mgr', 'fo-bv-lead', 'report'], ['fo-mgr', 'fo-fw-lead', 'report'], ['fo-mgr', 'fo-sd-lead', 'report'],
         ['fo-mgr', 'fo-nps-lead', 'report'], ['fo-mgr', 'fo-sched', 'report'],
         ['fo-mgr', 'fo-va1', 'report'], ['fo-mgr', 'fo-va2', 'report'],
         ['fo-bv-lead', 'fo-bv-rec1', 'lead'], ['fo-bv-lead', 'fo-bv-rec2', 'lead'],
-        ['fo-fw-lead', 'fo-fw-rec1', 'lead'], ['fo-sd-lead', 'fo-sd-rec1', 'lead'], ['fo-nps-lead', 'fo-nps-1', 'lead'],
+        ['fo-fw-lead', 'fo-fw-rec1', 'lead'], ['fo-fw-lead', 'fo-fw-rec2', 'lead'],
+        ['fo-sd-lead', 'fo-sd-rec1', 'lead'], ['fo-sd-lead', 'fo-sd-rec2', 'lead'],
+        ['fo-nps-lead', 'fo-nps-1', 'lead'],
 
         ['tc-sup', 'tc-bv', 'report'], ['tc-sup', 'tc-fw', 'report'],
         ['ins-lead', 'ins-1', 'lead'],
 
-        ['cl-sup', 'cl-bv-lead', 'report'], ['cl-sup', 'cl-lead', 'report'],
-        ['cl-sup', 'cl-sd-a1', 'report'], ['cl-sup', 'cl-sd-a2', 'report'], ['cl-sup', 'cl-sd-a3', 'report'],
+        ['cl-sup', 'cl-bv-lead', 'report'], ['cl-sup', 'cl-lead', 'report'], ['cl-sup', 'cl-fw-lead', 'report'],
+        ['cl-bv-lead', 'cl-bv-a1', 'lead'], ['cl-bv-lead', 'cl-bv-a2', 'lead'],
+        ['cl-lead', 'cl-sd-a1', 'lead'], ['cl-lead', 'cl-sd-a2', 'lead'], ['cl-lead', 'cl-sd-a3', 'lead'],
+        ['cl-fw-lead', 'cl-fw-a1', 'lead'], ['cl-fw-lead', 'cl-fw-a2', 'lead'],
 
-        ['bl-sup', 'bl-lead', 'report'], ['bl-sup', 'bl-dme', 'report'],
+        ['bl-sup', 'bl-lead', 'report'],
         ['bl-lead', 'bl-1', 'lead'], ['bl-lead', 'bl-2', 'lead'], ['bl-lead', 'bl-3', 'lead'],
 
         ['dd', 'dp-sd1', 'report'], ['dd', 'dp-sd2', 'report'], ['dd', 'dp-sd3', 'report'],
@@ -314,14 +320,14 @@
     ];
 
     const PANELS = [
-        ['Front Office / Admin', ['fo-mgr', 'fo-bv-lead', 'fo-bv-rec2', 'tbd-dayton']],
+        ['Front Office / Admin', ['fo-mgr', 'fo-bv-lead', 'fo-bv-rec2', 'fo-va2']],
         ['Treatment Coordination', ['tc-sup', 'tc-fw']],
         ['Insurance', ['ins-lead', 'ins-1']],
-        ['Clinical', ['cl-sup', 'cl-bv-lead', 'tbd-clinical']],
-        ['Billing', ['bl-sup', 'bl-lead', 'bl-3', 'bl-dme']],
+        ['Clinical', ['cl-sup', 'cl-bv-lead', 'cl-fw-lead', 'cl-sd-a3']],
+        ['Billing', ['bl-sup', 'bl-lead', 'bl-3']],
         ['Dental Providers', ['dd', 'dp-bf2']],
-        ['Reports to Upper Mgmt', ['sa-liaison', 'sa-lab']],
-        ['Placement pending', ['tbd-sleep', 'tbd-vas']]
+        ['Reports to Upper Mgmt', ['sa-liaison', 'bl-dme']],
+        ['Placement pending', ['tbd-sleep', 'tbd-clinical']]
     ];
 
     const TIERS = [
