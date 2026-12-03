@@ -43,6 +43,7 @@
     .screen-bar { display: flex; justify-content: center; margin: 0 0 14px; }
     .screen-bar button { border: 0; background: var(--navy); color: #fff; border-radius: 8px; padding: 9px 16px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13px; cursor: pointer; }
     @media print { .screen-bar, .banner { display: none !important; } }
+    #unsaved[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -56,18 +57,18 @@
                 <p id="sub"></p>
             </div>
         </div>
-        <div class="banner" id="banner" hidden>No names have been placed on the accountability chart in this browser yet, so every seat shows Vacant. Open the chart, drag names onto the positions (or use Fill all), then come back here.</div>
+        <div class="banner" id="banner" hidden>No names have been placed on the accountability chart yet, so every seat shows Vacant. Open the chart, drag names onto the positions (or use Fill all), then come back here.</div>
+        <div class="banner" id="unsaved" hidden>This browser has changes on the chart that are not saved for everyone yet. Open the chart's Roster drawer and choose Save for everyone so others see the same names.</div>
         <div class="cols" id="cols"></div>
         <div class="notes" id="notes"></div>
     </div>
 </div>
 <script src="chart-data.js"></script>
+<script src="shared-store.js"></script>
 <script>
 (() => {
-    const STORE_KEY = 'accountability-chart-placements-v1';
-    const PEOPLE_KEY = 'accountability-chart-people-v1';
     const seatIds = new Set(SEATS.map(s => s.id));
-    const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; } catch { return fallback; } };
+    let current = SharedStore.getCache();
     const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
     document.getElementById('sub').textContent =
@@ -76,13 +77,15 @@
     const cell = (cls, text) => { const td = document.createElement('td'); td.className = cls; td.textContent = text; return td; };
 
     const render = () => {
-        const placements = read(STORE_KEY, {});
+        const placements = { ...current.placements };
         Object.keys(placements).forEach(id => { if (!seatIds.has(id) || !placements[id]) delete placements[id]; });
-        const edits = read(PEOPLE_KEY, { added: [], removed: [] });
+        const edits = current.people || { added: [], removed: [] };
         const placedCount = Object.keys(placements).length;
 
         const banner = document.getElementById('banner');
         banner.hidden = placedCount > 0;
+        const unsaved = document.getElementById('unsaved');
+        unsaved.hidden = !current.dirty;
 
         const cols = document.getElementById('cols');
         cols.innerHTML = '';
@@ -179,7 +182,7 @@
         notes.forEach((text, i) => { const el = document.createElement('p'); el.textContent = `†${i + 1} ${text}`; n.appendChild(el); });
         const tip = document.createElement('p');
         tip.className = 'muted';
-        tip.textContent = 'This page lists the names placed on the accountability chart in this browser. Change a name by dragging it on the chart, then print this page again.';
+        tip.textContent = 'This page lists the names placed on the shared accountability chart' + (current.updatedAt ? ` (last saved ${new Date(current.updatedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })})` : '') + '. Change a name by dragging it on the chart, then print this page again.';
         n.appendChild(tip);
 
         fit();
@@ -198,13 +201,19 @@
         document.documentElement.dataset.ready = '1';
     };
 
-    // Keep in step with the chart when both are open in the same browser.
-    window.addEventListener('storage', e => { if (e.key === STORE_KEY || e.key === PEOPLE_KEY) render(); });
+    // Keep in step with the chart: same-browser edits arrive through storage, others' through a refresh.
+    window.addEventListener('storage', e => { if (e.key === SharedStore.CACHE_KEY) { current = SharedStore.getCache(); render(); } });
+    let lastFetch = 0;
+    const refresh = async () => { lastFetch = Date.now(); current = await SharedStore.load(); render(); };
+    const maybeRefresh = () => { if (document.visibilityState === 'visible' && Date.now() - lastFetch > 30000) refresh(); };
+    window.addEventListener('focus', maybeRefresh);
+    document.addEventListener('visibilitychange', maybeRefresh);
     document.getElementById('print-btn').addEventListener('click', () => window.print());
 
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => {
         const img = document.querySelector('.header img');
-        if (img.complete) render(); else { img.onload = render; img.onerror = render; }
+        const go = () => { render(); refresh(); };
+        if (img.complete) go(); else { img.onload = go; img.onerror = go; }
     });
 })();
 </script>
