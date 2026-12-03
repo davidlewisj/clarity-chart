@@ -16,9 +16,9 @@
         --gold: #FDE007;
         --ink: #2B2B29;
         --tbd: #8a8a86;
-        --seat-w: 150px;
-        --slot-h: 58px;
-        --col-gap: 24px;
+        --seat-w: 140px;
+        --slot-h: 72px;
+        --col-gap: 22px;
         --row-gap: 30px;
     }
     * { box-sizing: border-box; }
@@ -39,8 +39,7 @@
     .header h1 { margin: 0; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 26px; color: var(--navy); line-height: 1; }
     .header p { margin: 5px 0 0; font-size: 13px; letter-spacing: .02em; }
 
-    .layout { display: flex; align-items: flex-start; gap: 30px; }
-    .body { position: relative; padding-left: 60px; padding-bottom: 6px; }
+    .body { position: relative; padding-left: 60px; padding-right: 14px; padding-bottom: 6px; }
     .lines { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 1; }
     .panels { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 0; }
 
@@ -72,15 +71,14 @@
 
     .panel-label { position: absolute; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--navy); opacity: .8; z-index: 2; white-space: nowrap; }
 
-    .footer { width: 330px; flex: none; padding-left: 20px; border-left: 2px solid var(--gold); font-size: 12.5px; line-height: 1.38; }
-    .footer section + section { margin-top: 18px; }
-    .footer h2 { margin: 0 0 6px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); }
+    .bottom h2 { margin: 0 0 6px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); }
     .legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
     .legend-row svg { flex: none; }
     .legend-def { margin: 6px 0 0; }
-    .bottom { margin-top: 22px; padding-top: 12px; border-top: 2px solid var(--gold); font-size: 13px; line-height: 1.35; }
+    .bottom { display: grid; grid-template-columns: 1fr 1.6fr; gap: 40px; margin-top: 26px; padding-top: 14px; border-top: 2px solid var(--gold); font-size: 13px; line-height: 1.38; }
+    .bottom .fn-head { margin-top: 12px; }
     .bottom h2 { margin: 0 0 6px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); }
-    .open-items { margin: 0; padding-left: 20px; columns: 3; column-gap: 34px; }
+    .open-items { margin: 0; padding-left: 20px; columns: 2; column-gap: 34px; }
     .open-items li { margin-bottom: 4px; break-inside: avoid; }
     .footnote { margin: 8px 0 0; }
     .muted { color: #5f5f5b; }
@@ -167,7 +165,6 @@
             </div>
         </div>
 
-        <div class="layout">
         <div class="body" id="body">
             <svg class="panels" id="panels"></svg>
             <svg class="lines" id="lines"></svg>
@@ -180,10 +177,9 @@
             </div>
 
             <div class="band" id="band1"></div>
-            <div class="band" id="band2"></div>
         </div>
 
-        <div class="footer">
+        <div class="bottom">
             <section>
                 <h2>Legend</h2>
                 <div class="legend-row"><svg width="46" height="10"><line x1="1" y1="5" x2="45" y2="5" stroke="#054E9C" stroke-width="2"/></svg><span><b>Solid line:</b> reporting line</span></div>
@@ -193,14 +189,11 @@
                 <p class="footnote muted">Names go on sticky notes in the blank space under each title. A box with no sticky note is a vacant seat.</p>
             </section>
             <section>
-                <h2>Footnotes</h2>
+                <h2>Open items (TBD): placeholders on the chart, not final</h2>
+                <ol class="open-items" id="open-items"></ol>
+                <h2 class="fn-head">Footnotes</h2>
                 <p class="footnote" id="footnotes"></p>
             </section>
-        </div>
-        </div>
-        <div class="bottom">
-            <h2>Open items (TBD): placeholders on the chart, not final</h2>
-            <ol class="open-items" id="open-items"></ol>
         </div>
     </div>
 </div>
@@ -260,31 +253,26 @@
     ['um-hr', 'um-clinical', 'um-ops'].forEach(id => umSeats.appendChild(seatEl(id)));
 
     // Grid placement: [id, col, row, kind, colSpan]. Rows: 1 = supervisors/managers, 2 = leads, 3+ = team seats.
-    const BAND1 = { cols: 9, rows: 4, items: [
-        ['fo-mgr', 1, 1, 'sup', 7],
+    // One band so every tier sits on one line. Groups that would run too wide stack in a column.
+    const BAND1 = { cols: 15, rows: 7, items: [
+        ['fo-mgr', 1, 1, 'sup', 5],
         ['fo-bv-lead', 1, 2, 'lead'], ['fo-fw-lead', 2, 2, 'lead'], ['fo-sd-lead', 3, 2, 'lead'], ['fo-nps-lead', 4, 2, 'lead'],
         ['fo-bv-rec1', 1, 3], ['fo-bv-rec2', 1, 4],
         ['fo-fw-rec1', 2, 3], ['fo-sd-rec1', 3, 3], ['fo-nps-1', 4, 3],
-        ['fo-sched', 5, 3],
-        ['fo-va1', 6, 3], ['fo-va2', 6, 4],
-        ['tbd-dayton', 7, 3, 'tbd'],
-        ['tc-sup', 8, 1, 'sup'], ['tc-bv', 8, 3], ['tc-fw', 8, 4],
-        ['ins-lead', 9, 2, 'lead'], ['ins-1', 9, 3]
-    ]};
-    const BAND2 = { cols: 10, rows: 5, items: [
-        ['cl-sup', 1, 1, 'sup', 4],
-        ['cl-bv-lead', 1, 2, 'lead'], ['cl-lead', 2, 2, 'lead'],
-        ['cl-sd-a1', 3, 3], ['cl-sd-a2', 3, 4], ['cl-sd-a3', 3, 5],
-        ['tbd-clinical', 4, 3, 'tbd'],
-        ['bl-sup', 5, 1, 'sup', 2],
-        ['bl-lead', 5, 2, 'lead'], ['bl-1', 5, 3], ['bl-2', 5, 4], ['bl-3', 5, 5],
-        ['bl-dme', 6, 3],
-        ['dd', 7, 1, 'sup', 2],
-        ['dp-sd1', 7, 3], ['dp-sd2', 7, 4], ['dp-sd3', 7, 5],
-        ['dp-bf1', 8, 3], ['dp-bf2', 8, 4],
-        ['sa-liaison', 9, 3], ['sa-ap', 9, 4], ['sa-lab', 9, 5],
-        ['tbd-sleep', 10, 1, 'tbd'],
-        ['tbd-haley', 10, 3, 'tbd'], ['tbd-patrick', 10, 4, 'tbd'], ['tbd-vas', 10, 5, 'tbd']
+        ['fo-sched', 5, 3], ['fo-va1', 5, 4], ['fo-va2', 5, 5], ['tbd-dayton', 5, 6, 'tbd'],
+        ['tc-sup', 6, 1, 'sup'], ['tc-bv', 6, 3], ['tc-fw', 6, 4],
+        ['ins-lead', 7, 2, 'lead'], ['ins-1', 7, 3],
+        ['cl-sup', 8, 1, 'sup', 3],
+        ['cl-bv-lead', 8, 2, 'lead'], ['cl-lead', 9, 2, 'lead'],
+        ['cl-sd-a1', 10, 3], ['cl-sd-a2', 10, 4], ['cl-sd-a3', 10, 5], ['tbd-clinical', 10, 6, 'tbd'],
+        ['bl-sup', 11, 1, 'sup', 2],
+        ['bl-lead', 11, 2, 'lead'], ['bl-1', 11, 3], ['bl-2', 11, 4], ['bl-3', 11, 5],
+        ['bl-dme', 12, 3],
+        ['dd', 13, 1, 'sup'],
+        ['dp-sd1', 13, 3], ['dp-sd2', 13, 4], ['dp-sd3', 13, 5], ['dp-bf1', 13, 6], ['dp-bf2', 13, 7],
+        ['sa-liaison', 14, 3], ['sa-ap', 14, 4], ['sa-lab', 14, 5],
+        ['tbd-sleep', 15, 1, 'tbd'],
+        ['tbd-haley', 15, 3, 'tbd'], ['tbd-patrick', 15, 4, 'tbd'], ['tbd-vas', 15, 5, 'tbd']
     ]};
 
     const buildBand = (el, spec) => {
@@ -298,7 +286,6 @@
         });
     };
     buildBand(document.getElementById('band1'), BAND1);
-    buildBand(document.getElementById('band2'), BAND2);
 
     // Connections: [from, to, style]. 'report' = solid reporting line, 'lead' = dotted lead line.
     // Children stacked in one column are joined by a rail on their left side.
@@ -327,20 +314,19 @@
     ];
 
     const PANELS = [
-        ['Front Office / Admin', ['fo-mgr', 'fo-bv-lead', 'fo-bv-rec2', 'fo-va2', 'tbd-dayton']],
+        ['Front Office / Admin', ['fo-mgr', 'fo-bv-lead', 'fo-bv-rec2', 'tbd-dayton']],
         ['Treatment Coordination', ['tc-sup', 'tc-fw']],
         ['Insurance', ['ins-lead', 'ins-1']],
-        ['Clinical', ['cl-sup', 'cl-bv-lead', 'cl-sd-a3', 'tbd-clinical']],
+        ['Clinical', ['cl-sup', 'cl-bv-lead', 'tbd-clinical']],
         ['Billing', ['bl-sup', 'bl-lead', 'bl-3', 'bl-dme']],
-        ['Dental Providers', ['dd', 'dp-sd3', 'dp-bf2']],
+        ['Dental Providers', ['dd', 'dp-bf2']],
         ['Reports to Upper Mgmt', ['sa-liaison', 'sa-lab']],
         ['Placement pending', ['tbd-sleep', 'tbd-vas']]
     ];
 
     const TIERS = [
         ['um', null, 'Upper Mgmt'],
-        ['band1', 1, 'Supervisors'], ['band1', 2, 'Leads'], ['band1', [3, 4], 'Team seats'],
-        ['band2', 1, 'Supervisors'], ['band2', 2, 'Leads'], ['band2', [3, 5], 'Team seats']
+        ['band1', 1, 'Supervisors'], ['band1', 2, 'Leads'], ['band1', [3, 7], 'Team seats']
     ];
 
     const draw = () => {
@@ -356,7 +342,6 @@
         const colGap = parseFloat(cs.getPropertyValue('--col-gap'));
         const rowGap = parseFloat(cs.getPropertyValue('--row-gap'));
         const band1 = R(document.getElementById('band1'));
-        const band2 = R(document.getElementById('band2'));
         const um = R(node('um'));
 
         const svg = document.getElementById('lines');
@@ -388,22 +373,15 @@
             svg.appendChild(p);
         };
 
-        const trunkX = band1.l - 26;
         LINKS.forEach(([from, to, style]) => {
             const p = R(node(from));
             const c = R(node(to));
             const stacked = groups[from + '|' + columnKey(c)].length > 1;
-            const inBand2 = c.t >= band2.t - 1;
             let d;
             if (from === 'um') {
                 const bus1 = um.b + (band1.t - um.b) / 2;
-                if (!inBand2) {
-                    d = `M${um.cx},${um.b} V${bus1} H${c.cx} V${c.t}`;
-                } else {
-                    const bus2 = band2.t - 25;
-                    d = `M${um.cx},${um.b} V${bus1} H${trunkX} V${bus2}`;
-                    d += stacked ? ` H${c.l - 7} V${c.cy} H${c.l}` : ` H${c.cx} V${c.t}`;
-                }
+                d = `M${um.cx},${um.b} V${bus1}`;
+                d += stacked ? ` H${c.l - 7} V${c.cy} H${c.l}` : ` H${c.cx} V${c.t}`;
             } else {
                 const bus = p.b + rowGap / 2;
                 d = `M${p.cx},${p.b} V${bus}`;
