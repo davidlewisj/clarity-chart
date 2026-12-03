@@ -110,6 +110,13 @@
     .chip .del { border: 0; background: none; color: #8a8a86; font-size: 18px; line-height: 1; padding: 0 2px; cursor: pointer; }
     .chip .del:hover { color: #b0461e; }
     .restore { display: block; margin: 12px auto 0; border: 0; background: none; color: var(--navy); font-family: 'Archivo Narrow', sans-serif; font-size: 13.5px; text-decoration: underline; cursor: pointer; }
+    .share-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; padding: 7px 9px; border-radius: 8px; font-size: 12.5px; line-height: 1.3; background: #eef6ee; color: #2f5e33; }
+    .share-status[data-kind="busy"] { background: #eef3fa; color: var(--navy); }
+    .share-status[data-kind="warn"] { background: #fdf6e3; color: #7a5a00; }
+    .share-status[data-kind="error"] { background: #fdf0eb; color: #8a3a17; }
+    .share-status button { border: 0; background: var(--navy); color: #fff; border-radius: 6px; padding: 5px 9px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 11px; cursor: pointer; }
+    .share-status button[hidden] { display: none; }
+    .unsaved-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e0a100; margin-left: 2px; }
     .drawer-list { flex: 1; overflow-y: auto; padding: 8px 14px 14px; }
     .drawer-list h3 { margin: 12px 0 5px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); }
     .chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid #d3d9e1; border-left: 4px solid var(--gold); border-radius: 6px; padding: 7px 9px; margin-bottom: 6px; background: #fff; cursor: grab; touch-action: none; user-select: none; }
@@ -145,7 +152,11 @@
             <button type="submit">Add</button>
         </form>
         <p class="add-msg" id="add-msg" role="status"></p>
-        <p class="hint">Drag a name onto a position's blank space. Drag a placed name to move it, or back here to remove it. The seat roster uses the names placed here.</p>
+        <p class="hint">Drag a name onto a position's blank space. Drag a placed name to move it, or back here to remove it. Everyone sees the same names, and the seat roster uses them.</p>
+        <div class="share-status" id="share-status" data-kind="ok" role="status">
+            <span id="share-status-text"></span>
+            <button type="button" id="share-save" hidden>Save for everyone</button>
+        </div>
     </div>
     <div class="drawer-list" id="roster-list"></div>
     <div class="drawer-foot">
@@ -199,6 +210,7 @@
 </div>
 
 <script src="chart-data.js"></script>
+<script src="shared-store.js"></script>
 <script>
 (() => {
     const PAPER = {
@@ -475,9 +487,8 @@
 })();
 </script>
 <script>
-// Roster drawer: drag names onto seats. Placements are saved in this browser only.
+// Roster drawer: drag names onto seats. Placements are shared through the repo (see shared-store.js).
 (() => {
-    const STORE_KEY = 'accountability-chart-placements-v1';
     const seatById = Object.fromEntries(SEATS.map(s => [s.id, s]));
 
     // Employee names: everyone on the roster file plus people named in open items.
@@ -486,24 +497,118 @@
         if (name && !basePeople.includes(name)) basePeople.push(name);
     });
 
-    // Names added or deleted in the drawer (saved in this browser).
-    const PEOPLE_KEY = 'accountability-chart-people-v1';
-    let edits = { added: [], removed: [] };
-    try {
-        const saved = JSON.parse(localStorage.getItem(PEOPLE_KEY) || 'null');
-        if (saved && Array.isArray(saved.added) && Array.isArray(saved.removed)) edits = saved;
-    } catch { /* storage unavailable */ }
-    const saveEdits = () => { try { localStorage.setItem(PEOPLE_KEY, JSON.stringify(edits)); } catch { /* storage unavailable */ } };
+    // Shared state: placements plus names added or deleted in the drawer.
+    let state = SharedStore.getCache();
+    let edits = state.people;
+    let placements = state.placements;
+    const cleanPlacements = () => { Object.keys(placements).forEach(id => { if (!seatById[id] || !placements[id]) delete placements[id]; }); };
+    cleanPlacements();
     const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
     const currentPeople = () => [
         ...basePeople.filter(n => !edits.removed.some(r => sameName(r, n))),
         ...edits.added.map(a => a.name)
     ].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 
-    let placements = {};
-    try { placements = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch { placements = {}; }
-    Object.keys(placements).forEach(id => { if (!seatById[id] || !placements[id]) delete placements[id]; });
-    const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(placements)); } catch { /* storage unavailable */ } };
+    // Every change is kept locally at once and saved for everyone shortly after.
+    let version = 0, saving = false, saveTimer = null, lastFetch = 0, statusNote = null;
+    const persistLocal = () => { state.placements = placements; state.people = edits; SharedStore.setCache(state); };
+    const markChanged = () => {
+        version += 1;
+        state.dirty = true;
+        statusNote = null;
+        persistLocal();
+        renderStatus();
+        scheduleSave();
+    };
+    const save = markChanged;
+    const saveEdits = markChanged;
+
+    const TOKEN_PROMPT = 'To save names for everyone, enter a GitHub Personal Access Token with write access to the clarity-chart repository. It is saved in this browser only (the main Clarity Chart uses the same token).';
+    const scheduleSave = () => {
+        clearTimeout(saveTimer);
+        if (!SharedStore.getToken()) return;
+        saveTimer = setTimeout(saveShared, 1200);
+    };
+    const saveShared = async () => {
+        if (saving || !state.dirty) return;
+        const token = SharedStore.getToken();
+        if (!token) { renderStatus(); return; }
+        saving = true;
+        const startVersion = version;
+        renderStatus();
+        try {
+            const saved = await SharedStore.save({ ...state, placements: { ...placements }, people: { added: [...edits.added], removed: [...edits.removed] } }, token);
+            state.sha = saved.sha;
+            state.updatedAt = saved.updatedAt;
+            state.dirty = version !== startVersion;
+            statusNote = null;
+            persistLocal();
+        } catch (err) {
+            if (err instanceof SharedStore.ConflictError) {
+                // Someone saved first: show their version rather than overwrite it.
+                try {
+                    const remote = await SharedStore.fetchShared();
+                    applyState({ placements: remote.placements || {}, people: remote.people || { added: [], removed: [] }, updatedAt: remote.updatedAt, sha: remote.sha, dirty: false });
+                    SharedStore.setCache(state);
+                    statusNote = { kind: 'warn', text: 'Someone else saved changes at the same time, so their version is shown now. Redo your last change if it is missing.' };
+                } catch (loadErr) {
+                    statusNote = { kind: 'error', text: `Could not save: ${err.message}` };
+                }
+            } else {
+                if (err instanceof SharedStore.AuthError) SharedStore.clearToken();
+                statusNote = { kind: 'error', text: `Could not save for everyone: ${err.message}` };
+            }
+        } finally {
+            saving = false;
+            renderStatus();
+            if (state.dirty && !statusNote && SharedStore.getToken()) scheduleSave();
+        }
+    };
+
+    const applyState = (next) => {
+        state = next;
+        placements = state.placements;
+        edits = state.people;
+        cleanPlacements();
+        render();
+    };
+    const refreshShared = async () => {
+        lastFetch = Date.now();
+        const loaded = await SharedStore.load();
+        if (loaded.offline) statusNote = { kind: 'warn', text: 'Could not reach the shared roster, so this browser\u2019s copy is shown.' };
+        if (!saving) applyState(loaded);
+        renderStatus();
+        if (state.dirty && SharedStore.getToken()) scheduleSave();
+    };
+    const maybeRefresh = () => {
+        if (document.visibilityState !== 'visible' || state.dirty || saving || Date.now() - lastFetch < 30000) return;
+        refreshShared();
+    };
+    window.addEventListener('focus', maybeRefresh);
+    document.addEventListener('visibilitychange', maybeRefresh);
+
+    const statusEl = document.getElementById('share-status');
+    const statusText = document.getElementById('share-status-text');
+    const statusBtn = document.getElementById('share-save');
+    const fmtTime = (iso) => {
+        if (!iso) return '';
+        const d = new Date(iso);
+        return isNaN(d) ? '' : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    };
+    function renderStatus() {
+        let kind = 'ok', text, button = '';
+        if (saving) { kind = 'busy'; text = 'Saving for everyone\u2026'; }
+        else if (statusNote) { kind = statusNote.kind; text = statusNote.text; if (state.dirty) button = 'Try again'; }
+        else if (state.dirty && !SharedStore.getToken()) { kind = 'warn'; text = 'Changes are only in this browser so far.'; button = 'Save for everyone'; }
+        else if (state.dirty) { kind = 'busy'; text = 'Saving for everyone\u2026'; }
+        else if (state.updatedAt) { text = `Shared with everyone \u00b7 saved ${fmtTime(state.updatedAt)}`; }
+        else { text = 'Nothing is shared yet. Names you place will be saved for everyone.'; }
+        statusEl.dataset.kind = kind;
+        statusText.textContent = text;
+        statusBtn.hidden = !button;
+        statusBtn.textContent = button;
+        toggle.innerHTML = state.dirty ? '&#9776; Roster <span class="unsaved-dot" title="Unsaved changes"></span>' : '&#9776; Roster';
+    }
 
     const drawer = document.getElementById('roster-drawer');
     const toggle = document.getElementById('roster-toggle');
@@ -723,8 +828,19 @@
         save(); render();
     });
 
-    if (document.documentElement.dataset.ready === '1') render();
-    else window.addEventListener('chart-ready', render, { once: true });
+    statusBtn.addEventListener('click', () => {
+        if (!SharedStore.getToken()) {
+            const token = (window.prompt(TOKEN_PROMPT) || '').trim();
+            if (!token) return;
+            SharedStore.setToken(token);
+        }
+        statusNote = null;
+        saveShared();
+    });
+
+    const start = () => { render(); renderStatus(); refreshShared(); };
+    if (document.documentElement.dataset.ready === '1') start();
+    else window.addEventListener('chart-ready', start, { once: true });
 })();
 </script>
 </body>
