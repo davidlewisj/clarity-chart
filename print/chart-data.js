@@ -1,6 +1,7 @@
 // Accountability chart data (role-first). Effective after the 12/3/2026 manager meeting.
-// Chart boxes print the role title only; `person` feeds the roster page.
-// To update for a staffing change, edit `person` here and reprint the roster.
+// Chart boxes print the role title only. `person` is the default name for each seat:
+// the roster drawer's "Fill from roster" places these names on the chart. The seat
+// roster page prints whatever names are placed on the chart in that browser.
 // Use person: '' for a vacant seat.
 
 window.CHART_META = {
@@ -77,6 +78,13 @@ window.OPEN_ITEMS = [
     { id: 'tbd-sleep', label: 'Sleep Medicine', text: 'Sleep medicine: confirm where it appears on the chart.', people: 'Joseph G Smith, DNP (Medical Director); Laetixia Dujon, MA; Mary Abastillas, MA' },
     { id: 'tbd-clinical', label: 'Clinical assistant seats', text: 'Clinical assistant seats: confirm the count per location, where Evelyn and new hire Jaylen Smith sit, and the open seat left by Anna.', people: 'Evelyn Simington; Jaylen Smith (new hire); open seat left by Anna' },
     { id: 'tbd-dayton', label: 'Front desk seat', text: 'Dayton: confirm which location’s front desk seat.', people: 'Dayton' }
+];
+
+// People named in the open items: listed in the roster drawer so they can be placed once decided.
+window.PENDING_PEOPLE = [
+    'Hailey Dolmseth', 'Patrick Mercurio', 'Danica Siquioco', 'Ritchie Latasa',
+    'Joseph G Smith, DNP', 'Laetixia Dujon', 'Mary Abastillas',
+    'Evelyn Simington', 'Jaylen Smith', 'Dayton'
 ];
 
 window.FOOTNOTES = [

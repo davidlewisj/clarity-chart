@@ -37,9 +37,16 @@
     .notes { margin-top: 6px; padding-top: 8px; border-top: 1px solid #d3d9e1; font-size: 10.5px; line-height: 1.35; }
     .notes p { margin: 0 0 3px; }
     .muted { color: #5f5f5b; }
+    .banner { border: 1px solid #f0c9b6; background: #fdf3ee; color: #8a3a17; border-radius: 6px; padding: 8px 10px; font-size: 12px; margin-bottom: 12px; }
+    .banner[hidden] { display: none; }
+    .unplaced { margin: 2px 0 0; font-size: 11.5px; line-height: 1.4; }
+    .screen-bar { display: flex; justify-content: center; margin: 0 0 14px; }
+    .screen-bar button { border: 0; background: var(--navy); color: #fff; border-radius: 8px; padding: 9px 16px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13px; cursor: pointer; }
+    @media print { .screen-bar, .banner { display: none !important; } }
 </style>
 </head>
 <body>
+<div class="screen-bar"><button type="button" id="print-btn">Print seat roster</button></div>
 <div class="page" id="page">
     <div class="doc" id="doc">
         <div class="header">
@@ -49,6 +56,7 @@
                 <p id="sub"></p>
             </div>
         </div>
+        <div class="banner" id="banner" hidden>No names have been placed on the accountability chart in this browser yet, so every seat shows Vacant. Open the chart, drag names onto the positions (or use Fill all), then come back here.</div>
         <div class="cols" id="cols"></div>
         <div class="notes" id="notes"></div>
     </div>
@@ -56,82 +64,126 @@
 <script src="chart-data.js"></script>
 <script>
 (() => {
+    const STORE_KEY = 'accountability-chart-placements-v1';
+    const PEOPLE_KEY = 'accountability-chart-people-v1';
+    const seatIds = new Set(SEATS.map(s => s.id));
+    const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; } catch { return fallback; } };
+    const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
     document.getElementById('sub').textContent =
-        `Role → current person, for writing the chart's sticky notes · ${CHART_META.org} · Effective ${CHART_META.effective}`;
-
-    const cols = document.getElementById('cols');
-    const notes = [];
-    const noteMark = (text) => {
-        let i = notes.indexOf(text);
-        if (i === -1) { notes.push(text); i = notes.length - 1; }
-        return '†'.repeat(1) + (i + 1);
-    };
-
-    const teams = [];
-    SEATS.forEach(s => {
-        let t = teams.find(x => x.name === s.team);
-        if (!t) { t = { name: s.team, seats: [] }; teams.push(t); }
-        t.seats.push(s);
-    });
+        `Synced from the names placed on the accountability chart · ${CHART_META.org} · Effective ${CHART_META.effective}`;
 
     const cell = (cls, text) => { const td = document.createElement('td'); td.className = cls; td.textContent = text; return td; };
-    teams.forEach(t => {
-        const wrap = document.createElement('div');
-        wrap.className = 'team';
-        const h = document.createElement('h2');
-        h.textContent = t.name;
-        wrap.appendChild(h);
+
+    const render = () => {
+        const placements = read(STORE_KEY, {});
+        Object.keys(placements).forEach(id => { if (!seatIds.has(id) || !placements[id]) delete placements[id]; });
+        const edits = read(PEOPLE_KEY, { added: [], removed: [] });
+        const placedCount = Object.keys(placements).length;
+
+        const banner = document.getElementById('banner');
+        banner.hidden = placedCount > 0;
+
+        const cols = document.getElementById('cols');
+        cols.innerHTML = '';
+        const notes = [];
+        const noteMark = (text) => {
+            let i = notes.indexOf(text);
+            if (i === -1) { notes.push(text); i = notes.length - 1; }
+            return '†' + (i + 1);
+        };
+
+        const teams = [];
+        SEATS.forEach(s => {
+            let t = teams.find(x => x.name === s.team);
+            if (!t) { t = { name: s.team, seats: [] }; teams.push(t); }
+            t.seats.push(s);
+        });
+        teams.forEach(t => {
+            const wrap = document.createElement('div');
+            wrap.className = 'team';
+            const h = document.createElement('h2');
+            h.textContent = t.name;
+            wrap.appendChild(h);
+            const table = document.createElement('table');
+            t.seats.forEach(s => {
+                const tr = document.createElement('tr');
+                tr.appendChild(cell('role', s.title + (s.mark || '')));
+                const p = document.createElement('td');
+                p.className = 'person';
+                const name = placements[s.id];
+                if (name) {
+                    p.textContent = name;
+                    // Seat notes describe the roster-file person, so show them only when that person is placed.
+                    if (s.note && s.person && sameName(s.person, name)) {
+                        const sup = document.createElement('sup');
+                        sup.textContent = noteMark(s.note);
+                        p.appendChild(sup);
+                    }
+                } else {
+                    const v = document.createElement('span');
+                    v.className = 'vacant';
+                    v.textContent = 'Vacant';
+                    p.appendChild(v);
+                }
+                tr.appendChild(p);
+                table.appendChild(tr);
+            });
+            wrap.appendChild(table);
+            cols.appendChild(wrap);
+        });
+
+        // Open items: people whose seat is not final yet.
+        const tbd = document.createElement('div');
+        tbd.className = 'team';
+        tbd.innerHTML = '<h2>Placement pending (TBD boxes)</h2>';
         const table = document.createElement('table');
-        t.seats.forEach(s => {
+        OPEN_ITEMS.forEach((o, i) => {
             const tr = document.createElement('tr');
-            tr.appendChild(cell('role', s.title + (s.mark || '')));
-            const p = document.createElement('td');
-            p.className = 'person';
-            if (s.person) {
-                p.textContent = s.person;
-            } else {
-                const v = document.createElement('span');
-                v.className = 'vacant';
-                v.textContent = 'Vacant';
-                p.appendChild(v);
-            }
-            if (s.note) {
-                const sup = document.createElement('sup');
-                sup.textContent = noteMark(s.note);
-                p.appendChild(sup);
-            }
-            tr.appendChild(p);
+            const r = document.createElement('td');
+            r.className = 'role';
+            r.innerHTML = '<span class="tbdtag">TBD</span>';
+            r.appendChild(document.createTextNode(`${o.label} (open item ${i + 1})`));
+            tr.appendChild(r);
+            tr.appendChild(cell('person', o.people));
             table.appendChild(tr);
         });
-        wrap.appendChild(table);
-        cols.appendChild(wrap);
-    });
+        tbd.appendChild(table);
+        cols.appendChild(tbd);
 
-    // Open items: people whose seat is not final yet. No sticky note until placed.
-    const tbd = document.createElement('div');
-    tbd.className = 'team';
-    tbd.innerHTML = '<h2>Placement pending (TBD boxes)</h2>';
-    const table = document.createElement('table');
-    OPEN_ITEMS.forEach((o, i) => {
-        const tr = document.createElement('tr');
-        const r = document.createElement('td');
-        r.className = 'role';
-        r.innerHTML = '<span class="tbdtag">TBD</span>';
-        r.appendChild(document.createTextNode(`${o.label} (open item ${i + 1})`));
-        tr.appendChild(r);
-        tr.appendChild(cell('person', o.people));
-        table.appendChild(tr);
-    });
-    tbd.appendChild(table);
-    cols.appendChild(tbd);
+        // Names on the drawer roster that are not on the chart (open-item people are listed above).
+        const placedNames = Object.values(placements);
+        const rosterNames = [];
+        [...SEATS.map(s => s.person), ...(edits.added || []).map(a => a.name)].forEach(n => {
+            if (n && !rosterNames.some(x => sameName(x, n))) rosterNames.push(n);
+        });
+        const unplaced = rosterNames
+            .filter(n => !(edits.removed || []).some(r => sameName(r, n)))
+            .filter(n => !PENDING_PEOPLE.some(pp => sameName(pp, n)))
+            .filter(n => !placedNames.some(pn => sameName(pn, n)))
+            .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+        if (unplaced.length) {
+            const wrap = document.createElement('div');
+            wrap.className = 'team';
+            wrap.innerHTML = '<h2>On the roster, not on the chart</h2>';
+            const p = document.createElement('p');
+            p.className = 'unplaced';
+            p.textContent = unplaced.join(', ');
+            wrap.appendChild(p);
+            cols.appendChild(wrap);
+        }
 
-    const n = document.getElementById('notes');
-    FOOTNOTES.forEach(f => { const p = document.createElement('p'); p.textContent = `${f.mark} ${f.text}`; n.appendChild(p); });
-    notes.forEach((text, i) => { const p = document.createElement('p'); p.textContent = `†${i + 1} ${text}`; n.appendChild(p); });
-    const tip = document.createElement('p');
-    tip.className = 'muted';
-    tip.textContent = 'Vacant seats get no sticky note, so the empty box shows the vacancy on the chart. Update chart-data.js and reprint this page when staffing changes.';
-    n.appendChild(tip);
+        const n = document.getElementById('notes');
+        n.innerHTML = '';
+        FOOTNOTES.forEach(f => { const el = document.createElement('p'); el.textContent = `${f.mark} ${f.text}`; n.appendChild(el); });
+        notes.forEach((text, i) => { const el = document.createElement('p'); el.textContent = `†${i + 1} ${text}`; n.appendChild(el); });
+        const tip = document.createElement('p');
+        tip.className = 'muted';
+        tip.textContent = 'This page lists the names placed on the accountability chart in this browser. Change a name by dragging it on the chart, then print this page again.';
+        n.appendChild(tip);
+
+        fit();
+    };
 
     const fit = () => {
         const page = document.getElementById('page');
@@ -139,14 +191,20 @@
         const pw = (8.5 - 0.9) * 96, ph = (11 - 0.9) * 96;
         page.style.width = pw + 'px';
         page.style.height = ph + 'px';
+        doc.style.transform = 'none';
         const s = Math.min(1, pw / doc.scrollWidth, ph / doc.scrollHeight);
         doc.style.transform = `scale(${s})`;
         document.documentElement.dataset.scale = s.toFixed(4);
         document.documentElement.dataset.ready = '1';
     };
+
+    // Keep in step with the chart when both are open in the same browser.
+    window.addEventListener('storage', e => { if (e.key === STORE_KEY || e.key === PEOPLE_KEY) render(); });
+    document.getElementById('print-btn').addEventListener('click', () => window.print());
+
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => {
         const img = document.querySelector('.header img');
-        if (img.complete) fit(); else { img.onload = fit; img.onerror = fit; }
+        if (img.complete) render(); else { img.onload = render; img.onerror = render; }
     });
 })();
 </script>
