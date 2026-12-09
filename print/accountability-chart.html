@@ -631,8 +631,17 @@
     let placementsAnnounced = false;
     const refreshShared = async () => {
         lastFetch = Date.now();
+        const startVersion = version;
         const loaded = await SharedStore.load();
         if (!placementsAnnounced) { placementsAnnounced = true; setTimeout(() => window.dispatchEvent(new Event('placements-ready')), 0); }
+        if (version !== startVersion) {
+            // Edited while loading: keep the edits (they save on top of the latest shared copy).
+            if (loaded.sha) state.sha = loaded.sha;
+            persistLocal();
+            renderStatus();
+            scheduleSave();
+            return;
+        }
         if (loaded.offline) statusNote = { kind: 'warn', text: 'Could not reach the shared roster, so this browser\u2019s copy is shown.' };
         if (!saving) applyState(loaded);
         renderStatus();
