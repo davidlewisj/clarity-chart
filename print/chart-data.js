@@ -82,14 +82,12 @@ window.OPEN_ITEMS = [
     { id: 'tbd-haley', label: 'Records', text: 'Haley: placement and title not final.', people: 'Hailey Dolmseth' },
     { id: 'tbd-patrick', label: 'DME-adjacent role', text: 'Patrick: DME-adjacent mixed role; the DME team will be mapped separately.', people: 'Patrick Mercurio' },
     { id: 'tbd-vas', label: 'Virtual assistants', text: 'Remaining virtual assistants (Danica, Richie, and others): placement pending a task summary from each VA.', people: 'Danica Siquioco, Ritchie Latasa, others' },
-    { id: 'tbd-sleep', label: 'Sleep Medicine', text: 'Sleep medicine: confirm where it appears on the chart.', people: 'Joseph G Smith, DNP (Medical Director); Laetixia Dujon, MA; Mary Abastillas, MA' },
     { id: 'tbd-clinical', label: 'Clinical assistants', text: 'Clinical assistants: confirm which assistant seats Evelyn and new hire Jaylen Smith take.', people: 'Evelyn Simington; Jaylen Smith (new hire)' }
 ];
 
 // People named in the open items: listed in the roster drawer so they can be placed once decided.
 window.PENDING_PEOPLE = [
     'Hailey Dolmseth', 'Patrick Mercurio', 'Danica Siquioco', 'Ritchie Latasa',
-    'Joseph G Smith, DNP', 'Laetixia Dujon', 'Mary Abastillas',
     'Evelyn Simington', 'Jaylen Smith', 'Dayton'
 ];
 
