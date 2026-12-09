@@ -111,7 +111,8 @@
             const table = document.createElement('table');
             t.seats.forEach(s => {
                 const tr = document.createElement('tr');
-                tr.appendChild(cell('role', s.title + (s.mark || '')));
+                const where = s.location ? ', ' + (Array.isArray(s.location) ? s.location.join(' / ') : s.location) : '';
+                tr.appendChild(cell('role', s.title + where + (s.mark || '')));
                 const p = document.createElement('td');
                 p.className = 'person';
                 const name = placements[s.id];
