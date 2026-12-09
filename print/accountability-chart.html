@@ -29,9 +29,11 @@
     .page { position: relative; overflow: hidden; margin: 0 auto; }
     @media screen {
         body { background: #e9edf2; padding: 24px 0; }
-        .page { background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
+        /* The preview is scaled with a transform (not zoom) so text keeps its print size and layout. */
+        .page-wrap { position: relative; margin: 0 auto; }
+        .page { position: absolute; top: 0; left: 0; transform-origin: top left; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
     }
-    .chart { position: absolute; top: 0; left: 0; transform-origin: top left; padding: 4px 4px 0 4px; }
+    .chart { position: absolute; top: 0; left: 0; transform-origin: top left; padding: 4px 4px 0 4px; box-sizing: border-box; }
 
     .header { display: flex; align-items: center; gap: 22px; margin-bottom: 18px; }
     .header img { height: 46px; width: auto; }
@@ -50,7 +52,7 @@
     .um .seat { width: 172px; }
     .um .seat .slot { height: 58px; }
 
-    .band { display: grid; column-gap: var(--col-gap); row-gap: var(--row-gap); position: relative; z-index: 2; justify-content: start; }
+    .band { width: max-content; display: grid; column-gap: var(--col-gap); row-gap: var(--row-gap); position: relative; z-index: 2; justify-content: start; }
     .band + .band { margin-top: 64px; }
 
     .seat { width: var(--seat-w); background: #fff; border: 1.5px solid #b9c3cf; border-radius: 6px; overflow: hidden; align-self: start; justify-self: center; }
@@ -91,6 +93,10 @@
     .seat.drop-hover .slot { background: rgba(253, 224, 7, 0.12); }
 
     /* Roster drawer (screen only). */
+    .print-bar { position: fixed; top: 16px; right: 150px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #c9d2dc; background: #fff; border-radius: 10px; padding: 5px 6px 5px 12px; box-shadow: 0 2px 8px rgba(0,0,0,.12); font-family: 'Montserrat', sans-serif; font-size: 12px; color: var(--navy); }
+    .print-bar label { font-weight: 600; }
+    .print-bar select { border: 1px solid #c9d2dc; border-radius: 7px; padding: 5px 6px; font-family: 'Archivo Narrow', sans-serif; font-size: 14px; color: var(--ink); background: #fff; }
+    .print-bar button { border: 0; background: var(--navy); color: #fff; border-radius: 7px; padding: 7px 12px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 12.5px; cursor: pointer; }
     .roster-toggle { position: fixed; top: 16px; right: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #c9d2dc; background: #fff; color: var(--navy); border-radius: 10px; padding: 9px 14px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
     .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 320px; max-width: 92vw; z-index: 60; background: #fff; box-shadow: -6px 0 24px rgba(0,0,0,.18); display: flex; flex-direction: column; transform: translateX(105%); transition: transform .22s ease; }
     .drawer.open { transform: none; }
@@ -131,14 +137,20 @@
     .drag-ghost { position: fixed; z-index: 100; pointer-events: none; transform: translate(-50%, -60%); border: 1px solid var(--navy); border-left: 4px solid var(--gold); border-radius: 6px; background: #fff; padding: 6px 10px; font-family: 'Archivo Narrow', sans-serif; font-weight: 600; font-size: 14px; color: var(--ink); box-shadow: 0 6px 18px rgba(0,0,0,.22); white-space: nowrap; }
     body.dragging, body.dragging * { cursor: grabbing !important; }
     @media print {
-        .page { zoom: 1 !important; }
-        .roster-toggle, .drawer, .drag-ghost { display: none !important; }
+        .page-wrap { width: auto !important; height: auto !important; }
+        .page { transform: none !important; }
+        .roster-toggle, .drawer, .drag-ghost, .print-bar { display: none !important; }
         .seat .slot .placed { border-color: #d3d9e1; }
         .seat .slot .placed button { display: none; }
     }
 </style>
 </head>
 <body>
+<div class="print-bar" id="print-bar">
+    <label for="paper-select">Paper</label>
+    <select id="paper-select" aria-label="Paper size"></select>
+    <button type="button" id="print-btn">&#128424; Print</button>
+</div>
 <button type="button" class="roster-toggle" id="roster-toggle" aria-expanded="false" aria-controls="roster-drawer">&#9776; Roster</button>
 <aside class="drawer" id="roster-drawer" aria-label="Roster">
     <div class="drawer-head">
@@ -165,6 +177,7 @@
         <button type="button" class="danger" id="roster-clear" title="Take every name off the chart">Clear all</button>
     </div>
 </aside>
+<div class="page-wrap" id="page-wrap">
 <div class="page" id="page">
     <div class="chart" id="chart">
         <div class="header">
@@ -208,20 +221,52 @@
         </div>
     </div>
 </div>
+</div>
 
 <script src="chart-data.js"></script>
 <script src="shared-store.js"></script>
 <script>
 (() => {
+    // Page sizes the chart scales to. Larger sheets get a taller name space for sticky notes.
     const PAPER = {
-        tabloid: { css: '17in 11in', w: 17, h: 11 },
-        letter: { css: '11in 8.5in', w: 11, h: 8.5 },
-        poster: { css: '24in 18in', w: 24, h: 18 }
+        '34x22': { css: '34in 22in', w: 34, h: 22, slotH: 104, label: '34 \u00d7 22 in' },
+        poster: { css: '24in 18in', w: 24, h: 18, label: '24 \u00d7 18 in' },
+        tabloid: { css: '17in 11in', w: 17, h: 11, label: '17 \u00d7 11 in (tabloid)' },
+        letter: { css: '11in 8.5in', w: 11, h: 8.5, label: '11 \u00d7 8.5 in (letter)' }
     };
+    const PAPER_ALIASES = { 'arch-d': '34x22', '22x34': '34x22', '18x24': 'poster', '11x17': 'tabloid' };
+    const DEFAULT_PAPER = '34x22';
     const MARGIN_IN = 0.35;
-    const paperKey = (new URLSearchParams(location.search).get('paper') || 'tabloid').toLowerCase();
-    const paper = PAPER[paperKey] || PAPER.tabloid;
+    const params = new URLSearchParams(location.search);
+    const requested = (params.get('paper') || DEFAULT_PAPER).toLowerCase();
+    const paperKey = PAPER[requested] ? requested : (PAPER_ALIASES[requested] || DEFAULT_PAPER);
+    const paper = PAPER[paperKey];
     document.getElementById('page-size').textContent = `@page { size: ${paper.css}; margin: ${MARGIN_IN}in; }`;
+    if (paper.slotH) document.documentElement.style.setProperty('--slot-h', paper.slotH + 'px');
+
+    // Paper picker and Print button (screen only).
+    const paperSelect = document.getElementById('paper-select');
+    Object.entries(PAPER).forEach(([key, p]) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = p.label;
+        paperSelect.appendChild(opt);
+    });
+    paperSelect.value = paperKey;
+    paperSelect.addEventListener('change', () => {
+        const next = new URLSearchParams(location.search);
+        next.set('paper', paperSelect.value);
+        next.delete('print');
+        location.search = next.toString();
+    });
+    document.getElementById('print-btn').addEventListener('click', () => window.print());
+    // Opened with ?print=1 (from the main Clarity Chart): print once the shared names are in.
+    if (params.get('print') === '1') {
+        let printed = false;
+        const printOnce = () => { if (printed) return; printed = true; setTimeout(() => window.print(), 300); };
+        window.addEventListener('placements-ready', printOnce, { once: true });
+        window.addEventListener('chart-ready', () => setTimeout(printOnce, 6000), { once: true });
+    }
 
     const seatById = Object.fromEntries(SEATS.map(s => [s.id, s]));
     const itemById = Object.fromEntries(OPEN_ITEMS.map((o, i) => [o.id, { ...o, n: i + 1 }]));
@@ -472,14 +517,26 @@
     // On screen, shrink the page preview to the window width (print ignores this).
     const fitScreen = () => {
         const page = document.getElementById('page');
+        const wrap = document.getElementById('page-wrap');
         const pw = (paper.w - 2 * MARGIN_IN) * 96;
-        page.style.zoom = String(Math.min(1, (window.innerWidth - 32) / pw));
+        const ph = (paper.h - 2 * MARGIN_IN) * 96;
+        const z = Math.min(1, (window.innerWidth - 32) / pw);
+        page.style.transform = `scale(${z})`;
+        wrap.style.width = (pw * z) + 'px';
+        wrap.style.height = (ph * z) + 'px';
     };
     window.addEventListener('resize', fitScreen);
-    window.addEventListener('beforeprint', () => { document.getElementById('page').style.zoom = '1'; });
-    window.addEventListener('afterprint', fitScreen);
 
-    const go = () => { draw(); fit(); window.dispatchEvent(new Event('chart-ready')); };
+    // Size the chart to its columns so the bottom strip can't widen it on large sheets.
+    const sizeChart = () => {
+        const band = document.getElementById('band1');
+        const body = getComputedStyle(document.getElementById('body'));
+        const chart = document.getElementById('chart');
+        const chartPad = getComputedStyle(chart);
+        chart.style.width = (band.scrollWidth + parseFloat(body.paddingLeft) + parseFloat(body.paddingRight)
+            + parseFloat(chartPad.paddingLeft) + parseFloat(chartPad.paddingRight)) + 'px';
+    };
+    const go = () => { sizeChart(); draw(); fit(); window.dispatchEvent(new Event('chart-ready')); };
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => {
         const img = document.querySelector('.header img');
         if (img.complete) go(); else { img.onload = go; img.onerror = go; }
@@ -572,9 +629,11 @@
         cleanPlacements();
         render();
     };
+    let placementsAnnounced = false;
     const refreshShared = async () => {
         lastFetch = Date.now();
         const loaded = await SharedStore.load();
+        if (!placementsAnnounced) { placementsAnnounced = true; setTimeout(() => window.dispatchEvent(new Event('placements-ready')), 0); }
         if (loaded.offline) statusNote = { kind: 'warn', text: 'Could not reach the shared roster, so this browser\u2019s copy is shown.' };
         if (!saving) applyState(loaded);
         renderStatus();
