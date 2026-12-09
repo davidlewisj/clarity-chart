@@ -15,7 +15,6 @@
         --cyan: #1AB1E5;
         --gold: #FDE007;
         --ink: #2B2B29;
-        --tbd: #8a8a86;
         --seat-w: 140px;
         --slot-h: 72px;
         --col-gap: 44px;
@@ -43,7 +42,6 @@
 
     .body { position: relative; padding-left: 60px; padding-right: 14px; padding-bottom: 6px; }
     .lines { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 1; }
-    .panels { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 0; }
 
     .um-row { display: flex; justify-content: center; margin-bottom: 34px; position: relative; z-index: 2; }
     .um { border: 2px solid var(--navy); border-radius: 8px; background: #fff; overflow: hidden; }
@@ -62,16 +60,11 @@
     .seat.lead { border-color: var(--cyan); border-top: 4px solid var(--cyan); }
     .seat .mark { color: var(--navy); margin-left: 2px; }
 
-    .tbd { width: var(--seat-w); border: 1.5px dashed var(--tbd); border-radius: 6px; padding: 6px 7px 7px; align-self: start; justify-self: center; background: #fff; min-height: calc(33px + var(--slot-h)); }
-    .tbd .badge { display: inline-block; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 9px; letter-spacing: .12em; color: #fff; background: var(--tbd); border-radius: 3px; padding: 2px 5px; }
-    .tbd .tl { font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 9.5px; color: var(--ink); margin-top: 5px; line-height: 1.25; }
-    .tbd .ref { font-size: 10px; color: #5f5f5b; margin-top: 3px; }
 
     .tier { position: absolute; left: 0; width: 24px; display: flex; align-items: center; justify-content: center; z-index: 2; }
     .tier span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--navy); opacity: .7; white-space: nowrap; }
     .tier::after { content: ''; position: absolute; right: 0; top: 4px; bottom: 4px; width: 2px; background: var(--gold); }
 
-    .panel-label { position: absolute; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--navy); opacity: .8; z-index: 2; white-space: nowrap; }
 
     .bottom h2 { margin: 0 0 6px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); }
     .legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
@@ -190,7 +183,6 @@
         </div>
 
         <div class="body" id="body">
-            <svg class="panels" id="panels"></svg>
             <svg class="lines" id="lines"></svg>
 
             <div class="um-row">
@@ -208,12 +200,11 @@
                 <h2>Legend</h2>
                 <div class="legend-row"><svg width="46" height="10"><line x1="1" y1="5" x2="45" y2="5" stroke="#054E9C" stroke-width="2"/></svg><span><b>Solid line:</b> reporting line</span></div>
                 <div class="legend-row"><svg width="46" height="10"><line x1="2" y1="5" x2="45" y2="5" stroke="#1AB1E5" stroke-width="2.4" stroke-dasharray="0.1 5" stroke-linecap="round"/></svg><span><b>Dotted line:</b> lead relationship (knowledge, not management)</span></div>
-                <div class="legend-row"><svg width="46" height="14"><rect x="1" y="1" width="44" height="12" rx="3" fill="none" stroke="#8a8a86" stroke-width="1.5" stroke-dasharray="5 3"/></svg><span><b>Dashed box:</b> TBD, placement not final (see open items)</span></div>
                 <p class="legend-def" id="legend-lead"></p>
                 <p class="footnote muted">Names go on sticky notes in the blank space under each title. A box with no sticky note is a vacant seat.</p>
             </section>
             <section>
-                <h2>Open items (TBD): placeholders on the chart, not final</h2>
+                <h2>Open items (TBD)</h2>
                 <ol class="open-items" id="open-items"></ol>
                 <h2 class="fn-head">Footnotes</h2>
                 <p class="footnote" id="footnotes"></p>
@@ -269,7 +260,6 @@
     }
 
     const seatById = Object.fromEntries(SEATS.map(s => [s.id, s]));
-    const itemById = Object.fromEntries(OPEN_ITEMS.map((o, i) => [o.id, { ...o, n: i + 1 }]));
 
     document.getElementById('doc-sub').textContent =
         `${CHART_META.org} · Effective ${CHART_META.effective} · Reprinted quarterly`;
@@ -294,24 +284,13 @@
         }
         return el;
     };
-    const tbdEl = (id) => {
-        const o = itemById[id];
-        const el = document.createElement('div');
-        el.className = 'tbd';
-        el.dataset.id = id;
-        el.innerHTML = `<span class="badge">TBD</span><div class="tl"></div><div class="ref"></div>`;
-        el.querySelector('.tl').textContent = o.label;
-        el.querySelector('.ref').textContent = `See open item ${o.n}`;
-        return el;
-    };
-
     // Upper Management seats, in the order given at the 12/3 meeting.
     const umSeats = document.getElementById('um-seats');
     ['um-hr', 'um-clinical', 'um-ops'].forEach(id => umSeats.appendChild(seatEl(id)));
 
     // Grid placement: [id, col, row, kind, colSpan]. Rows: 1 = supervisors/managers, 2 = leads, 3+ = team seats.
     // One band so every tier sits on one line. Groups that would run too wide stack in a column.
-    const BAND1 = { cols: 14, rows: 7, items: [
+    const BAND1 = { cols: 13, rows: 7, items: [
         ['fo-mgr', 1, 1, 'sup', 5],
         ['fo-bv-lead', 1, 2, 'lead'], ['fo-fw-lead', 2, 2, 'lead'], ['fo-sd-lead', 3, 2, 'lead'], ['fo-nps-lead', 4, 2, 'lead'],
         ['fo-bv-rec1', 1, 3], ['fo-bv-rec2', 1, 4],
@@ -329,15 +308,14 @@
         ['bl-lead', 11, 2, 'lead'], ['bl-1', 11, 3], ['bl-2', 11, 4], ['bl-3', 11, 5],
         ['dd', 12, 1, 'sup'],
         ['dp-sd1', 12, 3], ['dp-sd2', 12, 4], ['dp-sd3', 12, 5], ['dp-bf1', 12, 6], ['dp-bf2', 12, 7],
-        ['sa-liaison', 13, 3], ['sa-ap', 13, 4], ['sa-lab', 13, 5], ['bl-dme', 13, 6],
-        ['tbd-haley', 14, 3, 'tbd'], ['tbd-patrick', 14, 4, 'tbd'], ['tbd-vas', 14, 5, 'tbd'], ['tbd-clinical', 14, 6, 'tbd']
+        ['sa-liaison', 13, 3], ['sa-ap', 13, 4], ['sa-lab', 13, 5], ['bl-dme', 13, 6]
     ]};
 
     const buildBand = (el, spec) => {
         el.style.gridTemplateColumns = `repeat(${spec.cols}, var(--seat-w))`;
         el.style.gridTemplateRows = `repeat(${spec.rows}, auto)`;
         spec.items.forEach(([id, col, row, kind, span]) => {
-            const node = kind === 'tbd' ? tbdEl(id) : seatEl(id, kind);
+            const node = seatEl(id, kind);
             node.style.gridColumn = `${col} / span ${span || 1}`;
             node.style.gridRow = `${row}`;
             el.appendChild(node);
@@ -373,17 +351,6 @@
 
         ['dd', 'dp-sd1', 'report'], ['dd', 'dp-sd2', 'report'], ['dd', 'dp-sd3', 'report'],
         ['dd', 'dp-bf1', 'report'], ['dd', 'dp-bf2', 'report']
-    ];
-
-    const PANELS = [
-        ['Front Office / Admin', ['fo-mgr', 'fo-bv-lead', 'fo-bv-rec2', 'fo-va2']],
-        ['Treatment Coordination', ['tc-sup', 'tc-fw']],
-        ['Insurance', ['ins-lead', 'ins-1']],
-        ['Clinical', ['cl-sup', 'cl-bv-lead', 'cl-fw-lead', 'cl-sd-a3']],
-        ['Billing', ['bl-sup', 'bl-lead', 'bl-3']],
-        ['Dental Providers', ['dd', 'dp-bf2']],
-        ['Reports to Upper Mgmt', ['sa-liaison', 'bl-dme']],
-        ['Placement pending', ['tbd-haley', 'tbd-clinical']]
     ];
 
     const TIERS = [
@@ -450,28 +417,6 @@
                 d += stacked ? ` H${c.l - 7} V${c.cy} H${c.l}` : ` H${c.cx} V${c.t}`;
             }
             path(d, style);
-        });
-
-        // Team panels behind the boxes, labels at the bottom-left corner.
-        const panels = document.getElementById('panels');
-        panels.setAttribute('width', body.scrollWidth);
-        panels.setAttribute('height', body.scrollHeight);
-        panels.innerHTML = '';
-        body.querySelectorAll('.panel-label').forEach(n => n.remove());
-        PANELS.forEach(([label, ids]) => {
-            const rs = ids.map(id => R(node(id)));
-            const l = Math.min(...rs.map(r => r.l)) - 9, t = Math.min(...rs.map(r => r.t)) - 9;
-            const r = Math.max(...rs.map(x => x.r)) + 9, b = Math.max(...rs.map(x => x.b)) + 22;
-            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-            Object.entries({ x: l, y: t, width: r - l, height: b - t, rx: 10, fill: 'none', stroke: 'rgba(5,78,156,0.22)', 'stroke-width': 1 })
-                .forEach(([k, v]) => rect.setAttribute(k, v));
-            panels.appendChild(rect);
-            const lab = document.createElement('div');
-            lab.className = 'panel-label';
-            lab.textContent = label;
-            lab.style.left = (l + 9) + 'px';
-            lab.style.top = (b - 16) + 'px';
-            body.appendChild(lab);
         });
 
         // Tier labels in the left gutter.
