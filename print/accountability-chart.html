@@ -15,7 +15,7 @@
         --cyan: #1AB1E5;
         --gold: #FDE007;
         --ink: #2B2B29;
-        --seat-w: 140px;
+        --seat-w: 150px;
         --slot-h: 72px;
         --col-gap: 44px;
         --row-gap: 30px;
@@ -35,51 +35,50 @@
     .chart { position: absolute; top: 0; left: 0; transform-origin: top left; padding: 4px 4px 0 4px; box-sizing: border-box; }
 
     .header { display: flex; align-items: center; gap: 22px; margin-bottom: 18px; }
-    .header img { height: 46px; width: auto; }
+    .header img { height: 64px; width: auto; }
     .header .rule { width: 2px; align-self: stretch; background: var(--gold); }
-    .header h1 { margin: 0; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 26px; color: var(--navy); line-height: 1; }
-    .header p { margin: 5px 0 0; font-size: 13px; letter-spacing: .02em; }
+    .header h1 { margin: 0; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 36px; color: var(--navy); line-height: 1; }
+    .header p { margin: 7px 0 0; font-size: 16px; letter-spacing: .02em; }
 
-    .body { position: relative; padding-left: 60px; padding-right: 14px; padding-bottom: 6px; }
+    .body { position: relative; padding-left: 74px; padding-right: 14px; padding-bottom: 6px; }
     .lines { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 1; }
 
     .um-row { display: flex; justify-content: center; margin-bottom: 34px; position: relative; z-index: 2; }
     .um { border: 2px solid var(--navy); border-radius: 8px; background: #fff; overflow: hidden; }
-    .um .um-title { background: var(--navy); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; text-align: center; padding: 7px 12px; }
+    .um .um-title { background: var(--navy); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 16px; letter-spacing: .14em; text-transform: uppercase; text-align: center; padding: 7px 12px; }
     .um .um-seats { display: flex; gap: 12px; padding: 12px; }
-    .um .seat { width: 172px; }
+    .um .seat { width: 200px; }
     .um .seat .slot { height: 58px; }
 
     .band { width: max-content; display: grid; column-gap: var(--col-gap); row-gap: var(--row-gap); position: relative; z-index: 2; justify-content: start; }
     .band + .band { margin-top: 64px; }
 
     .seat { width: var(--seat-w); background: #fff; border: 1.5px solid #b9c3cf; border-radius: 6px; overflow: hidden; align-self: start; justify-self: center; }
-    .seat .t { font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 9.5px; line-height: 1.25; color: var(--navy); padding: 5px 7px 4px; min-height: 33px; display: flex; align-items: center; border-bottom: 1px dashed #d3d9e1; }
+    .seat .t { font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 12.5px; line-height: 1.25; color: var(--navy); padding: 5px 7px 4px; min-height: 57px; display: flex; align-items: center; border-bottom: 1px dashed #d3d9e1; }
     .seat .slot { height: var(--slot-h); }
     .seat.sup { border-color: var(--navy); border-top: 4px solid var(--navy); }
     .seat.lead { border-color: var(--cyan); border-top: 4px solid var(--cyan); }
     .seat .mark { color: var(--navy); margin-left: 2px; }
 
 
-    .tier { position: absolute; left: 0; width: 24px; display: flex; align-items: center; justify-content: center; z-index: 2; }
-    .tier span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--navy); opacity: .7; white-space: nowrap; }
-    .tier::after { content: ''; position: absolute; right: 0; top: 4px; bottom: 4px; width: 2px; background: var(--gold); }
+    .tier { position: absolute; left: 0; width: 34px; display: flex; align-items: center; justify-content: center; z-index: 2; }
+    .tier span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--navy); white-space: nowrap; }
+    .tier::after { content: ''; position: absolute; right: 0; top: 2px; bottom: 2px; width: 4px; border-radius: 2px; background: var(--gold); }
 
 
-    .bottom h2 { margin: 0 0 6px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); }
     .legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
     .legend-row svg { flex: none; }
     .legend-def { margin: 6px 0 0; }
-    .bottom { display: grid; grid-template-columns: 1fr 1.6fr; gap: 40px; margin-top: 26px; padding-top: 14px; border-top: 2px solid var(--gold); font-size: 13px; line-height: 1.38; }
+    .bottom { display: grid; grid-template-columns: 1fr 1.6fr; gap: 40px; margin-top: 26px; padding-top: 14px; border-top: 2px solid var(--gold); font-size: 15.5px; line-height: 1.4; }
     .bottom .fn-head { margin-top: 12px; }
-    .bottom h2 { margin: 0 0 6px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); }
+    .bottom h2 { margin: 0 0 6px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); }
     .open-items { margin: 0; padding-left: 20px; columns: 2; column-gap: 34px; }
     .open-items li { margin-bottom: 4px; break-inside: avoid; }
     .footnote { margin: 8px 0 0; }
     .muted { color: #5f5f5b; }
     /* Placed names (print as well as screen). */
     .seat .slot { position: relative; display: flex; align-items: center; justify-content: center; padding: 4px 6px; }
-    .seat .slot .placed { max-width: 100%; display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 1px solid #d3d9e1; border-left: 4px solid var(--gold); border-radius: 4px; padding: 3px 6px; font-family: 'Archivo Narrow', sans-serif; font-weight: 600; font-size: 13px; line-height: 1.15; color: var(--ink); cursor: grab; touch-action: none; user-select: none; }
+    .seat .slot .placed { max-width: 100%; display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 1px solid #d3d9e1; border-left: 4px solid var(--gold); border-radius: 4px; padding: 3px 6px; font-family: 'Archivo Narrow', sans-serif; font-weight: 600; font-size: 16px; line-height: 1.15; color: var(--ink); cursor: grab; touch-action: none; user-select: none; }
     .seat .slot .placed span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .seat .slot .placed button { flex: none; border: 0; background: none; color: #8a8a86; font-size: 13px; line-height: 1; padding: 0 0 0 2px; cursor: pointer; }
     .seat.drop-hover { box-shadow: 0 0 0 3px var(--gold); }
@@ -220,7 +219,7 @@
 (() => {
     // Page sizes the chart scales to. Larger sheets get a taller name space for sticky notes.
     const PAPER = {
-        '34x22': { css: '34in 22in', w: 34, h: 22, slotH: 104, label: '34 \u00d7 22 in' },
+        '34x22': { css: '34in 22in', w: 34, h: 22, slotH: 128, label: '34 \u00d7 22 in' },
         poster: { css: '24in 18in', w: 24, h: 18, label: '24 \u00d7 18 in' },
         tabloid: { css: '17in 11in', w: 17, h: 11, label: '17 \u00d7 11 in (tabloid)' },
         letter: { css: '11in 8.5in', w: 11, h: 8.5, label: '11 \u00d7 8.5 in (letter)' }
@@ -290,7 +289,7 @@
 
     // Grid placement: [id, col, row, kind, colSpan]. Rows: 1 = supervisors/managers, 2 = leads, 3+ = team seats.
     // One band so every tier sits on one line. Groups that would run too wide stack in a column.
-    const BAND1 = { cols: 13, rows: 7, items: [
+    const BAND1 = { cols: 14, rows: 6, items: [
         ['fo-mgr', 1, 1, 'sup', 5],
         ['fo-bv-lead', 1, 2, 'lead'], ['fo-fw-lead', 2, 2, 'lead'], ['fo-sd-lead', 3, 2, 'lead'], ['fo-nps-lead', 4, 2, 'lead'],
         ['fo-bv-rec1', 1, 3], ['fo-bv-rec2', 1, 4],
@@ -306,9 +305,10 @@
         ['cl-fw-lead', 10, 2, 'lead'], ['cl-fw-a1', 10, 3], ['cl-fw-a2', 10, 4],
         ['bl-sup', 11, 1, 'sup'],
         ['bl-lead', 11, 2, 'lead'], ['bl-1', 11, 3], ['bl-2', 11, 4], ['bl-3', 11, 5],
-        ['dd', 12, 1, 'sup'],
-        ['dp-sd1', 12, 3], ['dp-sd2', 12, 4], ['dp-sd3', 12, 5], ['dp-bf1', 12, 6], ['dp-bf2', 12, 7],
-        ['sa-liaison', 13, 3], ['sa-ap', 13, 4], ['sa-lab', 13, 5], ['bl-dme', 13, 6]
+        ['dd', 12, 1, 'sup', 2],
+        ['dp-sd1', 12, 3], ['dp-sd2', 12, 4], ['dp-sd3', 12, 5],
+        ['dp-bf1', 13, 3], ['dp-bf2', 13, 4],
+        ['sa-liaison', 14, 3], ['sa-ap', 14, 4], ['sa-lab', 14, 5], ['bl-dme', 14, 6]
     ]};
 
     const buildBand = (el, spec) => {
@@ -355,7 +355,7 @@
 
     const TIERS = [
         ['um', null, 'Upper Mgmt'],
-        ['band1', 1, 'Supervisors'], ['band1', 2, 'Leads'], ['band1', [3, 7], 'Team seats']
+        ['band1', 1, 'Supervisors'], ['band1', 2, 'Leads'], ['band1', [3, 6], 'Team seats']
     ];
 
     const draw = () => {
