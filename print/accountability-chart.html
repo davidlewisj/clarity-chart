@@ -18,7 +18,7 @@
         --tbd: #8a8a86;
         --seat-w: 140px;
         --slot-h: 72px;
-        --col-gap: 22px;
+        --col-gap: 44px;
         --row-gap: 30px;
     }
     * { box-sizing: border-box; }
@@ -330,7 +330,6 @@
         ['dd', 12, 1, 'sup'],
         ['dp-sd1', 12, 3], ['dp-sd2', 12, 4], ['dp-sd3', 12, 5], ['dp-bf1', 12, 6], ['dp-bf2', 12, 7],
         ['sa-liaison', 13, 3], ['sa-ap', 13, 4], ['sa-lab', 13, 5], ['bl-dme', 13, 6],
-        ['tbd-sleep', 14, 1, 'tbd'],
         ['tbd-haley', 14, 3, 'tbd'], ['tbd-patrick', 14, 4, 'tbd'], ['tbd-vas', 14, 5, 'tbd'], ['tbd-clinical', 14, 6, 'tbd']
     ]};
 
@@ -384,7 +383,7 @@
         ['Billing', ['bl-sup', 'bl-lead', 'bl-3']],
         ['Dental Providers', ['dd', 'dp-bf2']],
         ['Reports to Upper Mgmt', ['sa-liaison', 'bl-dme']],
-        ['Placement pending', ['tbd-sleep', 'tbd-clinical']]
+        ['Placement pending', ['tbd-haley', 'tbd-clinical']]
     ];
 
     const TIERS = [
@@ -464,7 +463,7 @@
             const l = Math.min(...rs.map(r => r.l)) - 9, t = Math.min(...rs.map(r => r.t)) - 9;
             const r = Math.max(...rs.map(x => x.r)) + 9, b = Math.max(...rs.map(x => x.b)) + 22;
             const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-            Object.entries({ x: l, y: t, width: r - l, height: b - t, rx: 10, fill: 'rgba(5,78,156,0.035)', stroke: 'rgba(5,78,156,0.22)', 'stroke-width': 1 })
+            Object.entries({ x: l, y: t, width: r - l, height: b - t, rx: 10, fill: 'none', stroke: 'rgba(5,78,156,0.22)', 'stroke-width': 1 })
                 .forEach(([k, v]) => rect.setAttribute(k, v));
             panels.appendChild(rect);
             const lab = document.createElement('div');
