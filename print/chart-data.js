@@ -28,10 +28,10 @@ window.SEATS = [
     { id: 'fo-sd-rec1', team: 'Front Office / Admin', title: 'Patient Care Coordinator', location: 'Silverdale', person: 'Skylar Sbragia' },
     { id: 'fo-sd-rec2', team: 'Front Office / Admin', title: 'Patient Care Coordinator', location: 'Silverdale', person: '' },
     { id: 'fo-nps-lead', team: 'Front Office / Admin', title: 'New Patient Scheduling Lead', person: 'Zuleica Ramirez' },
-    { id: 'fo-nps-1', team: 'Front Office / Admin', title: 'New Patient Scheduler 1', person: 'Jocelyn Hawk' },
+    { id: 'fo-nps-1', team: 'Front Office / Admin', title: 'New Patient Scheduler', person: 'Jocelyn Hawk' },
     { id: 'fo-sched', team: 'Front Office / Admin', title: 'Schedule Coordinator', person: 'Claire King' },
-    { id: 'fo-va1', team: 'Front Office / Admin', title: 'Virtual Patient Care Coordinator 1', person: 'Demi Platino' },
-    { id: 'fo-va2', team: 'Front Office / Admin', title: 'Virtual Patient Care Coordinator 2', person: 'Barbie Loyola' },
+    { id: 'fo-va1', team: 'Front Office / Admin', title: 'Virtual Patient Care Coordinator', person: 'Demi Platino' },
+    { id: 'fo-va2', team: 'Front Office / Admin', title: 'Virtual Patient Care Coordinator', person: 'Barbie Loyola' },
 
     // Treatment coordination team
     { id: 'tc-sup', team: 'Treatment Coordination', title: 'Treatment Coordinator Supervisor', person: 'Sue Beck' },
@@ -40,7 +40,7 @@ window.SEATS = [
 
     // Insurance
     { id: 'ins-lead', team: 'Insurance', title: 'Insurance Coordinator Lead', person: 'Stefanie Allen' },
-    { id: 'ins-1', team: 'Insurance', title: 'Insurance Coordinator 1', person: 'Fatima Gerasmio' },
+    { id: 'ins-1', team: 'Insurance', title: 'Insurance Coordinator', person: 'Fatima Gerasmio' },
 
     // Clinical team
     { id: 'cl-sup', team: 'Clinical', title: 'Clinical Supervisor', person: 'Victoria Jones' },
@@ -58,9 +58,9 @@ window.SEATS = [
     // Billing team
     { id: 'bl-sup', team: 'Billing', title: 'Billing Supervisor', person: 'Emma McCutchen' },
     { id: 'bl-lead', team: 'Billing', title: 'Billing Lead', person: 'Brianna Harding' },
-    { id: 'bl-1', team: 'Billing', title: 'Biller 1', person: 'Courtney Madlung' },
-    { id: 'bl-2', team: 'Billing', title: 'Biller 2', person: 'Caitlin Carter' },
-    { id: 'bl-3', team: 'Billing', title: 'Biller 3', person: 'Yekaterina Kuznyuk' },
+    { id: 'bl-1', team: 'Billing', title: 'Biller', person: 'Courtney Madlung' },
+    { id: 'bl-2', team: 'Billing', title: 'Biller', person: 'Caitlin Carter' },
+    { id: 'bl-3', team: 'Billing', title: 'Biller', person: 'Yekaterina Kuznyuk' },
 
     // Dental providers (unchanged from current chart)
     { id: 'dd', team: 'Dental Providers', title: 'Dental Director', person: 'Tanya Kushner, DDS' },
