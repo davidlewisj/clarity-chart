@@ -9,6 +9,9 @@
     <!-- React & ReactDOM -->
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Seats and shared names from the accountability chart (the source of truth for names) -->
+    <script src="print/chart-data.js"></script>
+    <script src="print/shared-store.js"></script>
     <!-- Babel for Browser JSX -->
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&display=swap" rel="stylesheet">
@@ -63,400 +66,88 @@
             />
         );
 
-        const INITIAL_ORG_DATA = {
-            "id": "1",
-            "name": "Tanya Kushner, DDS",
-            "title": "Visionary",
-            "type": "visionary",
-            "location": "Silverdale",
-            "children": [
-                {
-                    "id": "leadership",
-                    "name": "Leadership Team",
-                    "title": "Operations, HR & Clinical Management",
-                    "type": "manager",
-                    "members": [
-                        {
-                            "name": "David Lewis",
-                            "title": "Operations Manager",
-                            "location": "Bellevue"
-                        },
-                        {
-                            "name": "Laura Holt",
-                            "title": "HR Manager",
-                            "location": "Silverdale"
-                        },
-                        {
-                            "name": "Tanya Kushner, DDS",
-                            "title": "Clinical Manager",
-                            "location": "Silverdale"
-                        }
-                    ],
-                    "children": [
-                        {
-                            "id": "4-2",
-                            "name": "Patrick Mercurio",
-                            "title": "Virtual Assistant",
-                            "type": "staff",
-                            "location": "Remote Support"
-                        },
-                        {
-                            "id": "3-2",
-                            "name": "Tyanna Trail",
-                            "title": "DME Tech",
-                            "type": "staff",
-                            "location": "Silverdale",
-                            "children": []
-                        },
-                        {
-                            "id": "5-2",
-                            "name": "Josy Haggard",
-                            "title": "Accounts Payable (AP) Specialist",
-                            "type": "staff",
-                            "location": "Silverdale"
-                        },
-                        {
-                            "id": "5-3",
-                            "name": "Sue Beck",
-                            "title": "Treatment Coordinator Supervisor",
-                            "type": "supervisor",
-                            "location": "Silverdale",
-                            "children": [
-                                {
-                                    "id": "5-3-1",
-                                    "name": "Serina Sok",
-                                    "title": "Treatment Coordinator",
-                                    "type": "staff",
-                                    "location": "Federal Way"
-                                },
-                                {
-                                    "id": "5-3-2",
-                                    "name": "Ashley Olsen",
-                                    "title": "Treatment Coordinator",
-                                    "type": "staff",
-                                    "location": "Bellevue"
-                                }
-                            ]
-                        },
-                        {
-                            "id": "5-4",
-                            "name": "Stefanie Allen",
-                            "title": "Insurance Coordinator",
-                            "type": "supervisor",
-                            "location": "Silverdale",
-                            "children": [
-                                {
-                                    "id": "5-4-2",
-                                    "name": "Fatima Gerasmio",
-                                    "title": "Coordination",
-                                    "type": "staff",
-                                    "location": "Remote Support"
-                                }
-                            ]
-                        },
-                        {
-                            "id": "node-1789077121618-265",
-                            "name": "Katie Fanua",
-                            "title": "Front Office Manager",
-                            "type": "supervisor",
-                            "location": "Silverdale",
-                            "children": [
-                                {
-                                    "id": "6-1",
-                                    "name": "Skylar Sbragia",
-                                    "title": "Patient Care Coordinator",
-                                    "type": "staff",
-                                    "location": "Silverdale",
-                                    "children": []
-                                },
-                                {
-                                    "id": "6-2",
-                                    "name": "Simon Tavoi",
-                                    "title": "Patient Care Coordinator Lead/Trainer",
-                                    "type": "staff",
-                                    "location": "Silverdale",
-                                    "children": []
-                                },
-                                {
-                                    "id": "6-3",
-                                    "name": "Daisy Martinez",
-                                    "title": "Patient Care Coordinator",
-                                    "type": "staff",
-                                    "location": "Federal Way",
-                                    "children": []
-                                },
-                                {
-                                    "id": "6-5",
-                                    "name": "Jordan Staley",
-                                    "title": "Patient Care Coordinator",
-                                    "type": "staff",
-                                    "location": "Bellevue",
-                                    "children": []
-                                },
-                                {
-                                    "id": "node-1789080647986-197",
-                                    "name": "Demi Platino",
-                                    "title": "Patient Care Coordinator",
-                                    "type": "staff",
-                                    "location": "Remote Support"
-                                },
-                                {
-                                    "id": "node-1789080714423-9",
-                                    "name": "Barbie Loyola",
-                                    "title": "Patient Care Coordinator",
-                                    "type": "staff",
-                                    "location": "Remote Support"
-                                }
-                            ]
-                        },
-                        {
-                            "id": "node-1789079094440-72",
-                            "name": "Emma McCutchen",
-                            "title": "Billing Supervisor",
-                            "type": "supervisor",
-                            "location": "Silverdale",
-                            "children": [
-                                {
-                                    "id": "5-1",
-                                    "name": "Brianna Harding",
-                                    "title": "Billing Lead",
-                                    "type": "staff",
-                                    "location": "Silverdale",
-                                    "children": []
-                                },
-                                {
-                                    "id": "5-1-3",
-                                    "name": "Courtney Madlung",
-                                    "title": "Biller",
-                                    "type": "staff",
-                                    "location": "Silverdale",
-                                    "children": []
-                                },
-                                {
-                                    "id": "5-1-1",
-                                    "name": "Caitlin Carter",
-                                    "title": "Biller",
-                                    "type": "staff",
-                                    "location": "Silverdale",
-                                    "children": []
-                                },
-                                {
-                                    "id": "node-1789079804231-387",
-                                    "name": "Yekaterina Kuznyuk",
-                                    "title": "Biller",
-                                    "type": "staff",
-                                    "location": "Remote Support"
-                                }
-                            ]
-                        },
-                        {
-                            "id": "node-1789079665547-693",
-                            "name": "Hailey Dolmseth",
-                            "title": "Records Supervisor",
-                            "type": "supervisor",
-                            "location": "Remote Support",
-                            "children": [
-                                {
-                                    "id": "node-1789079729793-892",
-                                    "name": "Danica Siquioco",
-                                    "title": "Records Coordinator",
-                                    "type": "staff",
-                                    "location": "Remote Support"
-                                }
-                            ]
-                        },
-                        {
-                            "id": "3-1",
-                            "name": "Zuleica Ramirez",
-                            "title": "Scheduler",
-                            "type": "supervisor",
-                            "location": "Silverdale",
-                            "children": [
-                                {
-                                    "id": "node-1789080890436-365",
-                                    "name": "Jocelyn Hawk",
-                                    "title": "Scheduler",
-                                    "type": "staff",
-                                    "location": "Silverdale",
-                                    "children": []
-                                }
-                            ]
-                        },
-                        {
-                            "id": "7-1",
-                            "name": "Chris Dryer",
-                            "title": "Lab Tech",
-                            "type": "staff",
-                            "location": "Silverdale"
-                        },
-                        {
-                            "id": "7-2",
-                            "name": "Victoria Jones",
-                            "title": "Dental Sleep Assistant Lead II",
-                            "type": "supervisor",
-                            "location": "Silverdale",
-                            "children": [
-                                {
-                                    "id": "7-2-1",
-                                    "name": "Gabby Pearson",
-                                    "title": "Dental Assistant",
-                                    "type": "staff",
-                                    "location": "Silverdale"
-                                },
-                                {
-                                    "id": "7-2-2",
-                                    "name": "Nancy Smith",
-                                    "title": "Dental Assistant",
-                                    "type": "staff",
-                                    "location": "Silverdale"
-                                },
-                                {
-                                    "id": "7-2-5",
-                                    "name": "Anahita Afkham",
-                                    "title": "Dental Assistant",
-                                    "type": "staff",
-                                    "location": "Bellevue"
-                                },
-                                {
-                                    "id": "7-2-6",
-                                    "name": "Sumiko Haugen",
-                                    "title": "Dental Assistant Lead",
-                                    "type": "staff",
-                                    "location": "Bellevue"
-                                },
-                                {
-                                    "id": "node-1789078545834-481",
-                                    "name": "Evelyn Simington",
-                                    "title": "Dental Assistant",
-                                    "type": "staff",
-                                    "location": "Silverdale"
-                                },
-                                {
-                                    "id": "node-1789079343219-622",
-                                    "name": "Ritchie Latasa",
-                                    "title": "Dental Assistant",
-                                    "type": "staff",
-                                    "location": "Remote Support"
-                                },
-                                {
-                                    "id": "node-1789080541435-416",
-                                    "name": "Breanna Hethcock",
-                                    "title": "Dental Assistant",
-                                    "type": "staff",
-                                    "location": "Silverdale"
-                                },
-                                {
-                                    "id": "node-1789080586335-735",
-                                    "name": "Heidi Hartsock",
-                                    "title": "Dental Assistant",
-                                    "type": "staff",
-                                    "location": "Silverdale"
-                                }
-                            ]
-                        },
-                        {
-                            "id": "7-4",
-                            "name": "Tanya Kushner, DDS",
-                            "title": "Dental Director",
-                            "type": "director",
-                            "location": "Silverdale",
-                            "children": [
-                                {
-                                    "id": "7-4-1",
-                                    "name": "Gemma Kwolek, DDS",
-                                    "title": "Dental Provider",
-                                    "type": "staff",
-                                    "location": "Silverdale"
-                                },
-                                {
-                                    "id": "7-4-2",
-                                    "name": "Bita Maraghehpour, DDS, MPH, DABOP",
-                                    "title": "Dental Provider",
-                                    "type": "staff",
-                                    "locations": [
-                                        "Bellevue",
-                                        "Federal Way"
-                                    ]
-                                },
-                                {
-                                    "id": "7-4-4",
-                                    "name": "Elizabeth Smith, DMD",
-                                    "title": "Dental Provider",
-                                    "type": "staff",
-                                    "location": "Silverdale"
-                                },
-                                {
-                                    "id": "7-4-5",
-                                    "name": "Rattan Bains, DMD",
-                                    "title": "Dental Provider",
-                                    "type": "staff",
-                                    "locations": [
-                                        "Bellevue",
-                                        "Federal Way"
-                                    ]
-                                },
-                                {
-                                    "id": "node-1789079270206-984",
-                                    "name": "Daniel Stuardo, DMD",
-                                    "title": "Dental Provider",
-                                    "type": "staff",
-                                    "location": "Silverdale"
-                                }
-                            ]
-                        },
-                        {
-                            "id": "3",
-                            "name": "Lindsay Theriault",
-                            "title": "Sales, Marketing and Scheduling Manager",
-                            "type": "manager",
-                            "location": "Silverdale",
-                            "children": []
-                        },
-                        {
-                            "id": "3-3",
-                            "name": "Claire King",
-                            "title": "Scheduling Coordinator",
-                            "type": "supervisor",
-                            "location": "Remote Support",
-                            "children": []
-                        }
-                    ]
-                }
-            ]
+        // Both charts are built from the accountability chart's seats (print/chart-data.js) and the names
+        // placed on them (shared/accountability-placements.json, read through print/shared-store.js).
+        // Names are changed on the accountability chart; this page follows it.
+        const VACANT_NAME = 'Vacant';
+        const seatType = (seat) => {
+            if (seat.id === 'vis') return 'visionary';
+            if (/Director/.test(seat.title)) return 'director';
+            if (/Supervisor|Manager/.test(seat.title)) return 'supervisor';
+            return 'staff';
+        };
+        const seatTitle = (seat) => seat.openItem
+            ? `${seat.title} (pending, open item ${seat.openItem})`
+            : seat.title + (seat.mark || '');
+
+        const buildChartsFromSeats = (placements) => {
+            const seatList = Array.isArray(window.SEATS) ? window.SEATS : [];
+            if (!seatList.length) {
+                const missing = { id: 'vis', name: 'Chart data did not load', title: 'Refresh the page to try again', type: 'visionary' };
+                return { main: missing, medical: { ...missing, id: 'md' } };
+            }
+            const seats = Object.fromEntries(seatList.map(seat => [seat.id, seat]));
+            const childrenOf = {};
+            (window.SEAT_LINKS || []).forEach(([from, to]) => { (childrenOf[from] = childrenOf[from] || []).push(to); });
+            const nameFor = (id) => (placements && typeof placements[id] === 'string' ? placements[id].trim() : '');
+
+            const managementNode = () => ({
+                id: 'leadership',
+                name: 'Management',
+                title: 'Management',
+                type: 'manager',
+                members: ['um-hr', 'um-clinical', 'um-ops'].filter(id => seats[id]).map(id => ({
+                    name: nameFor(id) || VACANT_NAME,
+                    title: seats[id].title,
+                    vacant: !nameFor(id)
+                })),
+                children: (childrenOf.um || []).filter(id => seats[id]).map(seatNode)
+            });
+            const seatNode = (id) => {
+                const seat = seats[id];
+                const name = nameFor(id);
+                const locations = seat.location ? [].concat(seat.location) : [];
+                const node = { id, name: name || VACANT_NAME, title: seatTitle(seat), type: seatType(seat), vacant: !name };
+                if (locations.length === 1) node.location = locations[0];
+                else if (locations.length > 1) node.locations = locations;
+                const children = (childrenOf[id] || [])
+                    .map(childId => (childId === 'um' ? managementNode() : seats[childId] ? seatNode(childId) : null))
+                    .filter(Boolean);
+                if (children.length) node.children = children;
+                return node;
+            };
+            return {
+                main: seats.vis ? seatNode('vis') : managementNode(),
+                medical: seats.md ? seatNode('md') : { id: 'md', name: VACANT_NAME, title: 'Medical Director', type: 'director', vacant: true }
+            };
         };
 
-        const INITIAL_MEDICAL_DATA = {
-            "id": "4-3",
-            "name": "Joseph G Smith, DNP",
-            "title": "Medical Director",
-            "type": "director",
-            "location": "Silverdale",
-            "children": [
-                {
-                    "id": "node-1789080479190-262",
-                    "name": "Laetixia Dujon",
-                    "title": "MA",
-                    "type": "staff",
-                    "location": "Silverdale"
-                },
-                {
-                    "id": "node-1789080487620-328",
-                    "name": "Mary Abastillas",
-                    "title": "MA",
-                    "type": "staff",
-                    "location": "Silverdale"
-                }
-            ]
+        // The names each seat starts with in chart-data.js, used until the shared names load.
+        const DEFAULT_PLACEMENTS = Object.fromEntries(
+            (Array.isArray(window.SEATS) ? window.SEATS : []).filter(seat => seat.person).map(seat => [seat.id, seat.person])
+        );
+        // The names this browser last saw on the accountability chart, or the defaults on a first visit.
+        const initialPlacements = () => {
+            try {
+                const cache = window.SharedStore && window.SharedStore.getCache();
+                if (cache && (cache.sha || cache.dirty || Object.keys(cache.placements || {}).length)) return cache.placements;
+            } catch {
+                // Storage unavailable: fall through to the defaults.
+            }
+            return DEFAULT_PLACEMENTS;
         };
 
-        // Joseph G Smith's medical team lives in its own chart, separate from the main org chart.
-        const MEDICAL_ROOT_ID = '4-3';
+        const INITIAL_CHARTS = buildChartsFromSeats(DEFAULT_PLACEMENTS);
+        const INITIAL_ORG_DATA = INITIAL_CHARTS.main;
+        const INITIAL_MEDICAL_DATA = INITIAL_CHARTS.medical;
+
+        // The medical team lives in its own chart, separate from the main org chart.
+        const MEDICAL_ROOT_ID = 'md';
         const CHART_DEFS = [
             { id: 'main', name: 'Main' },
             { id: 'medical', name: 'Medical' }
         ];
-        const INITIAL_CHARTS = { main: INITIAL_ORG_DATA, medical: INITIAL_MEDICAL_DATA };
-        const DEFAULT_EXPANDED_IDS = ["1", "2", "3", "4", "5", "6", "7", "7-2", "7-4", "leadership", MEDICAL_ROOT_ID];
+        const DEFAULT_EXPANDED_IDS = ['vis', 'leadership', MEDICAL_ROOT_ID];
 
         const LEGACY_STORAGE_KEY = 'clarity-chart-org-data-v1';
         const STORAGE_KEY = 'clarity-chart-charts-v2';
@@ -629,6 +320,7 @@
                         }}
                         className={`relative z-10 ${isGroup ? 'w-auto' : 'w-64'} p-5 rounded-xl shadow-md border-2 transition-all duration-300 cursor-pointer
                             ${getTheme(node.type)}
+                            ${node.vacant ? 'border-dashed opacity-60' : ''}
                             ${isMatch ? 'ring-4 ring-yellow-400 scale-105 z-20 shadow-xl' : 'hover:shadow-lg hover:-translate-y-0.5'}
                             ${isSelected ? 'ring-4 ring-emerald-400 scale-[1.02] shadow-xl' : ''}
                             ${dropTargetId === node.id && draggedNodeId !== node.id ? 'ring-4 ring-orange-400 scale-[1.03]' : ''}
@@ -650,7 +342,7 @@
                                 <div className="flex divide-x divide-slate-300">
                                     {members.map((member, i) => (
                                         <div key={i} className="w-52 px-4 first:pl-0 last:pr-0 flex flex-col gap-1">
-                                            <h3 className="font-bold text-sm leading-tight text-left">{member.name}</h3>
+                                            <h3 className={`font-bold text-sm leading-tight text-left ${member.vacant ? 'italic opacity-50' : ''}`}>{member.name}</h3>
                                             <p className="text-[11px] font-medium opacity-70 uppercase tracking-wide text-left">{member.title}</p>
                                         </div>
                                     ))}
@@ -658,7 +350,7 @@
                             </div>
                         ) : (
                             <div className="flex flex-col items-center text-center gap-1 mt-1">
-                                <h3 className={`font-bold text-sm leading-tight w-full text-left ${showLocation ? 'pr-12' : ''}`}>{node.name}</h3>
+                                <h3 className={`font-bold text-sm leading-tight w-full text-left ${showLocation ? 'pr-12' : ''} ${node.vacant ? 'italic opacity-60' : ''}`}>{node.name}</h3>
                                 <p className="text-[11px] font-medium opacity-70 uppercase tracking-wide text-left w-full">{node.title}</p>
                             </div>
                         )}
@@ -746,15 +438,7 @@
                 return 0.8;
             };
 
-            const [charts, setCharts] = useState(() => {
-                try {
-                    const saved = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem(LEGACY_STORAGE_KEY);
-                    if (!saved) return normalizeCharts(null);
-                    return normalizeCharts(JSON.parse(saved));
-                } catch {
-                    return normalizeCharts(null);
-                }
-            });
+            const [charts, setCharts] = useState(() => buildChartsFromSeats(initialPlacements()));
             const [activeChartId, setActiveChartId] = useState('main');
             const activeChartIdRef = useRef(activeChartId);
             activeChartIdRef.current = activeChartId;
@@ -1411,21 +1095,35 @@
             }, [cloneNode]);
 
             useEffect(() => {
-                try {
-                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeCharts(charts)));
-                } catch {
-                    // Ignore storage write failures (e.g. private mode quota restrictions).
-                }
-            }, [charts]);
-
-            useEffect(() => {
                 if (!findNodeById(orgData, selectedNodeId)) {
                     setSelectedNodeId(orgData.id);
                 }
             }, [orgData, selectedNodeId, findNodeById]);
 
+            // Follow the names placed on the accountability chart: load the shared names, pick up
+            // changes made in another tab of this browser, and check again when the page regains focus.
             useEffect(() => {
-                handleLoadSharedFromGitHub(false);
+                const store = window.SharedStore;
+                if (!store) return undefined;
+                let cancelled = false;
+                let lastFetch = 0;
+                const apply = (state) => {
+                    if (!cancelled && state && state.placements) setCharts(buildChartsFromSeats(state.placements));
+                };
+                const refresh = () => {
+                    lastFetch = Date.now();
+                    store.load().then(apply).catch(() => {});
+                };
+                const onStorage = (e) => { if (e.key === store.CACHE_KEY) apply(store.getCache()); };
+                const onFocus = () => { if (Date.now() - lastFetch > 30000) refresh(); };
+                refresh();
+                window.addEventListener('storage', onStorage);
+                window.addEventListener('focus', onFocus);
+                return () => {
+                    cancelled = true;
+                    window.removeEventListener('storage', onStorage);
+                    window.removeEventListener('focus', onFocus);
+                };
             }, []);
 
             useEffect(() => {
@@ -1941,22 +1639,12 @@
                                         <button title="Reset view" aria-label="Reset view" onClick={() => { setPan({x:0, y:0}); setZoom(getResponsiveDefaultZoom()); setToolsMenuOpen(false); }} className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left text-sm text-slate-700 hover:bg-slate-100"><RefreshIcon /><span>Reset View</span></button>
                                         <button title="Fit to screen" aria-label="Fit to screen" onClick={() => { handleFitToScreen(); setToolsMenuOpen(false); }} className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left text-sm text-slate-700 hover:bg-slate-100"><FitIcon /><span>Fit to Screen</span></button>
                                         <button title="Focus selected card" aria-label="Focus selected card" onClick={() => { handleFocusSelectedCard(); setToolsMenuOpen(false); }} className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left text-sm text-slate-700 hover:bg-slate-100"><TargetIcon /><span>Focus Selected</span></button>
-                                        <button title="Load shared chart from GitHub" aria-label="Load shared chart from GitHub" onClick={() => { handleLoadSharedFromGitHub(true); setToolsMenuOpen(false); }} disabled={githubSyncBusy} className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-50"><ImportIcon /><span>Load Shared (GitHub)</span></button>
-                                        <button title="Save shared chart to GitHub" aria-label="Save shared chart to GitHub" onClick={() => { handleSaveSharedToGitHub(); setToolsMenuOpen(false); }} disabled={githubSyncBusy} className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-50"><ExportIcon /><span>Save Shared (GitHub)</span></button>
                                         <button title="Export chart" aria-label="Export chart" onClick={() => { handleExportData(); setToolsMenuOpen(false); }} className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left text-sm text-slate-700 hover:bg-slate-100"><ExportIcon /><span>Export</span></button>
-                                        <button title="Import chart" aria-label="Import chart" onClick={() => { openImportPicker(); setToolsMenuOpen(false); }} className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left text-sm text-slate-700 hover:bg-slate-100"><ImportIcon /><span>Import</span></button>
                                         <button title="Print the accountability chart on a 34 × 22 in sheet" aria-label="Print accountability chart, 34 by 22 inches" onClick={() => { window.open('print/accountability-chart.html?paper=34x22&print=1', '_blank'); setToolsMenuOpen(false); }} className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left text-sm text-slate-700 hover:bg-slate-100"><PrinterIcon /><span>Print Chart (34 × 22)</span></button>
-                                        <button title="Reset chart" aria-label="Reset chart" onClick={() => { handleResetChart(); setToolsMenuOpen(false); }} className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left text-sm text-rose-700 hover:bg-rose-50"><EraserIcon /><span>Reset Chart</span></button>
-                                        <button title={editMode ? 'Close editor' : 'Open editor'} aria-label={editMode ? 'Close editor' : 'Open editor'} onClick={() => { setEditMode(v => !v); setToolsMenuOpen(false); }} className={`w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left text-sm hover:bg-slate-100 ${editMode ? 'text-emerald-700' : 'text-slate-700'}`}>
-                                            {editMode ? <CloseIcon /> : <EditIcon />}
-                                            <span>{editMode ? 'Close Editor' : 'Open Editor'}</span>
-                                        </button>
+                                        <a href="print/accountability-chart.html" target="_blank" rel="noopener" title="Names on this chart come from the accountability chart. Change them there." aria-label="Change names on the accountability chart" onClick={() => setToolsMenuOpen(false)} className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left text-sm text-slate-700 hover:bg-slate-100"><EditIcon /><span>Change Names (Accountability Chart)</span></a>
                                     </div>
                                 )}
                             </div>
-                            <button title="Undo" aria-label="Undo" onClick={handleUndo} className="p-2.5 rounded-xl border bg-white text-slate-600 border-slate-200"><UndoIcon /></button>
-                            <button title="Redo" aria-label="Redo" onClick={handleRedo} className="p-2.5 rounded-xl border bg-white text-slate-600 border-slate-200"><RedoIcon /></button>
-                            <input ref={importInputRef} type="file" accept="application/json" className="hidden" onChange={handleImportData} />
                         </div>
                         </div>
                     </div>

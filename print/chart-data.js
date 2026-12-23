@@ -1,4 +1,6 @@
 // Accountability chart data (role-first). Effective after the 12/3/2026 manager meeting.
+// This file is the source of truth for both pages: the accountability chart, the seat roster
+// and the main Clarity Chart are all built from these seats and the names placed on them.
 // Chart boxes print the role title only. `person` is the default name for each seat:
 // the roster drawer's "Fill from roster" places these names on the chart. The seat
 // roster page prints whatever names are placed on the chart in that browser.
@@ -11,6 +13,9 @@ window.CHART_META = {
 };
 
 window.SEATS = [
+    // Visionary (above Management)
+    { id: 'vis', team: 'Visionary', title: 'Visionary', person: 'Tanya Kushner, DDS' },
+
     // Management (one box, three seats)
     { id: 'um-hr', team: 'Management', title: 'HR Manager', person: 'Laura Holt' },
     { id: 'um-clinical', team: 'Management', title: 'Clinical Manager', person: 'Tanya Kushner, DDS' },
@@ -74,7 +79,57 @@ window.SEATS = [
     { id: 'sa-liaison', team: 'Reports to Management', title: 'Practice Liaison', person: 'Lindsay Theriault' },
     { id: 'sa-ap', team: 'Reports to Management', title: 'Accounts Payable Specialist / Administrative Assistant', person: 'Josy Haggard' },
     { id: 'sa-lab', team: 'Reports to Management', title: 'Lab Tech', person: 'Chris Dryer' },
-    { id: 'bl-dme', team: 'Reports to Management', title: 'DME Tech', mark: '*', person: 'Tyanna Trail' }
+    { id: 'bl-dme', team: 'Reports to Management', title: 'DME Tech', mark: '*', person: 'Tyanna Trail' },
+
+    // Pending placement: people from the open items, reporting to Management until their seat is final.
+    // `openItem` is the open item's number in OPEN_ITEMS.
+    { id: 'pend-records', team: 'Pending placement', title: 'Records', openItem: 1, person: 'Hailey Dolmseth' },
+    { id: 'pend-dme', team: 'Pending placement', title: 'DME-adjacent role', openItem: 2, person: 'Patrick Mercurio' },
+    { id: 'pend-va1', team: 'Pending placement', title: 'Virtual Assistant', openItem: 3, person: 'Danica Siquioco' },
+    { id: 'pend-va2', team: 'Pending placement', title: 'Virtual Assistant', openItem: 3, person: 'Ritchie Latasa' },
+    { id: 'pend-clin', team: 'Pending placement', title: 'Clinical Assistant', openItem: 4, person: 'Evelyn Simington' },
+
+    // Medical: its own team, shown beside the main chart.
+    { id: 'md', team: 'Medical', title: 'Medical Director', location: 'Silverdale', person: 'Joseph G Smith, DNP' },
+    { id: 'med-ma1', team: 'Medical', title: 'Medical Assistant', location: 'Silverdale', person: 'Laetixia Dujon' },
+    { id: 'med-ma2', team: 'Medical', title: 'Medical Assistant', location: 'Silverdale', person: 'Mary Abastillas' }
+];
+
+// Reporting lines: [from, to, style]. 'um' is the Management box.
+// 'report' = solid reporting line, 'lead' = dotted lead line,
+// 'pending' = reports to Management while placement is pending (no line on the printed chart).
+window.SEAT_LINKS = [
+    ['vis', 'um', 'report'],
+
+    ['um', 'fo-mgr', 'report'], ['um', 'tc-sup', 'report'], ['um', 'ins-lead', 'report'],
+    ['um', 'cl-sup', 'report'], ['um', 'bl-sup', 'report'], ['um', 'dd', 'report'],
+    ['um', 'sa-liaison', 'report'], ['um', 'sa-ap', 'report'], ['um', 'sa-lab', 'report'], ['um', 'bl-dme', 'report'],
+    ['um', 'pend-records', 'pending'], ['um', 'pend-dme', 'pending'], ['um', 'pend-va1', 'pending'],
+    ['um', 'pend-va2', 'pending'], ['um', 'pend-clin', 'pending'],
+
+    ['fo-mgr', 'fo-bv-lead', 'report'], ['fo-mgr', 'fo-fw-lead', 'report'], ['fo-mgr', 'fo-sd-lead', 'report'],
+    ['fo-mgr', 'fo-nps-lead', 'report'], ['fo-mgr', 'fo-sched', 'report'],
+    ['fo-mgr', 'fo-va1', 'report'], ['fo-mgr', 'fo-va2', 'report'],
+    ['fo-bv-lead', 'fo-bv-rec1', 'lead'], ['fo-bv-lead', 'fo-bv-rec2', 'lead'],
+    ['fo-fw-lead', 'fo-fw-rec1', 'lead'], ['fo-fw-lead', 'fo-fw-rec2', 'lead'],
+    ['fo-sd-lead', 'fo-sd-rec1', 'lead'], ['fo-sd-lead', 'fo-sd-rec2', 'lead'],
+    ['fo-nps-lead', 'fo-nps-1', 'lead'],
+
+    ['tc-sup', 'tc-bv', 'report'], ['tc-sup', 'tc-fw', 'report'],
+    ['ins-lead', 'ins-1', 'lead'],
+
+    ['cl-sup', 'cl-bv-lead', 'report'], ['cl-sup', 'cl-lead', 'report'], ['cl-sup', 'cl-fw-lead', 'report'],
+    ['cl-bv-lead', 'cl-bv-a1', 'lead'], ['cl-bv-lead', 'cl-bv-a2', 'lead'],
+    ['cl-lead', 'cl-sd-a1', 'lead'], ['cl-lead', 'cl-sd-a2', 'lead'], ['cl-lead', 'cl-sd-a3', 'lead'],
+    ['cl-fw-lead', 'cl-fw-a1', 'lead'], ['cl-fw-lead', 'cl-fw-a2', 'lead'],
+
+    ['bl-sup', 'bl-lead', 'report'],
+    ['bl-lead', 'bl-1', 'lead'], ['bl-lead', 'bl-2', 'lead'], ['bl-lead', 'bl-3', 'lead'],
+
+    ['dd', 'dp-sd1', 'report'], ['dd', 'dp-sd2', 'report'], ['dd', 'dp-sd3', 'report'],
+    ['dd', 'dp-bf1', 'report'], ['dd', 'dp-bf2', 'report'],
+
+    ['md', 'med-ma1', 'report'], ['md', 'med-ma2', 'report']
 ];
 
 // Open items: dashed TBD placeholders on the chart, listed at the bottom.
@@ -85,11 +140,8 @@ window.OPEN_ITEMS = [
     { id: 'tbd-clinical', label: 'Clinical assistants', text: 'Clinical assistants: confirm which assistant seats Evelyn and new hire Jaylen Smith take.', people: 'Evelyn Simington; Jaylen Smith (new hire)' }
 ];
 
-// People named in the open items: listed in the roster drawer so they can be placed once decided.
-window.PENDING_PEOPLE = [
-    'Hailey Dolmseth', 'Patrick Mercurio', 'Danica Siquioco', 'Ritchie Latasa',
-    'Evelyn Simington', 'Jaylen Smith', 'Dayton'
-];
+// People named in the open items who have no seat yet: listed in the roster drawer so they can be placed once decided.
+window.PENDING_PEOPLE = ['Jaylen Smith', 'Dayton'];
 
 window.FOOTNOTES = [
     { mark: '*', text: 'DME Tech: moves fully to billing once the DME wind-down is complete.' }
