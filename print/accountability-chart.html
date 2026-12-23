@@ -97,11 +97,13 @@
     .print-bar label { font-weight: 600; }
     .print-bar select { border: 1px solid #c9d2dc; border-radius: 7px; padding: 5px 6px; font-family: 'Archivo Narrow', sans-serif; font-size: 14px; color: var(--ink); background: #fff; }
     .print-bar button { border: 0; background: var(--navy); color: #fff; border-radius: 7px; padding: 7px 12px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 12.5px; cursor: pointer; }
-    .zoom-bar { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; border: 1px solid #c9d2dc; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.12); overflow: hidden; font-family: 'Montserrat', sans-serif; }
-    .zoom-bar button { border: 0; background: #fff; color: var(--navy); font-family: 'Montserrat', sans-serif; font-weight: 600; cursor: pointer; height: 36px; }
-    .zoom-bar button:hover { background: #f0f3f7; }
-    .zoom-bar .step { width: 38px; font-size: 20px; line-height: 1; }
-    .zoom-bar .fit { min-width: 64px; padding: 0 10px; font-size: 12.5px; border-left: 1px solid #e3e7ec; border-right: 1px solid #e3e7ec; }
+    .zoom-bar { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: inline-flex; align-items: stretch; height: 40px; background: #fff; border: 1px solid #c9d2dc; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.12); overflow: hidden; font-family: 'Montserrat', sans-serif; }
+    .zoom-bar button { display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0; background: #fff; color: #054E9C; cursor: pointer; }
+    .zoom-bar button:hover:not(:disabled) { background: #f0f3f7; }
+    .zoom-bar button:disabled { opacity: .35; cursor: default; }
+    .zoom-bar .step { width: 40px; }
+    .zoom-bar .step svg { width: 16px; height: 16px; }
+    .zoom-bar .pct { min-width: 64px; padding: 0 10px; font-family: 'Montserrat', sans-serif; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; border-left: 1px solid #e3e7ec; border-right: 1px solid #e3e7ec; }
     body.panning, body.panning * { cursor: grabbing !important; user-select: none; }
     .roster-toggle { position: fixed; top: 16px; right: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #c9d2dc; background: #fff; color: var(--navy); border-radius: 10px; padding: 9px 14px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
     .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 320px; max-width: 92vw; z-index: 60; background: #fff; box-shadow: -6px 0 24px rgba(0,0,0,.18); display: flex; flex-direction: column; transform: translateX(105%); transition: transform .22s ease; }
@@ -158,9 +160,9 @@
     <button type="button" id="print-btn">&#128424; Print</button>
 </div>
 <div class="zoom-bar" id="zoom-bar" role="group" aria-label="Zoom">
-    <button type="button" class="step" id="zoom-out" title="Zoom out (Ctrl -)" aria-label="Zoom out">&minus;</button>
-    <button type="button" class="fit" id="zoom-fit" title="Fit to window (Ctrl 0)" aria-label="Fit to window">Fit</button>
-    <button type="button" class="step" id="zoom-in" title="Zoom in (Ctrl +)" aria-label="Zoom in">+</button>
+    <button type="button" class="step" id="zoom-out" title="Zoom out (Ctrl -)" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    <button type="button" class="pct" id="zoom-fit" title="Fit to window (Ctrl 0)" aria-label="Fit to window">100%</button>
+    <button type="button" class="step" id="zoom-in" title="Zoom in (Ctrl +)" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
 </div>
 <button type="button" class="roster-toggle" id="roster-toggle" aria-expanded="false" aria-controls="roster-drawer">&#9776; Roster</button>
 <aside class="drawer" id="roster-drawer" aria-label="Roster">
@@ -538,8 +540,8 @@ if (typeof window.SEATS === 'undefined') {
         wrap.style.height = (ph * z) + 'px';
         document.documentElement.dataset.zoom = z.toFixed(4);
         const fitBtn = document.getElementById('zoom-fit');
-        fitBtn.textContent = userZoom == null ? 'Fit' : Math.round(z * 100) + '%';
-        fitBtn.title = userZoom == null ? `Fit to window (${Math.round(z * 100)}%)` : 'Fit to window (Ctrl 0)';
+        fitBtn.textContent = Math.round(z * 100) + '%';
+        fitBtn.title = 'Fit to window (Ctrl 0)';
         document.getElementById('zoom-out').disabled = z <= ZOOM_MIN + 1e-6;
         document.getElementById('zoom-in').disabled = z >= ZOOM_MAX - 1e-6;
     };
