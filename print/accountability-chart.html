@@ -45,7 +45,19 @@
     .body { position: relative; padding-left: 74px; padding-right: 14px; padding-bottom: 6px; }
     .lines { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 1; }
 
-    .um-row { display: flex; justify-content: center; margin-bottom: 34px; position: relative; z-index: 2; }
+    /* Top row: Visionary over Management in the middle, Pending placement on the left, Medical on the right. */
+    .top-row { display: grid; grid-template-columns: 1fr auto 1fr; column-gap: var(--col-gap); align-items: end; margin-bottom: 34px; position: relative; z-index: 2; }
+    .top-center { display: flex; flex-direction: column; align-items: center; row-gap: var(--row-gap); }
+    .side-box { border: 2px solid var(--navy); border-radius: 8px; overflow: hidden; }
+    .side-box .side-title { background: var(--navy); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; text-align: center; padding: 7px 12px; }
+    #pending-box { justify-self: start; border: 2px dashed #8a8a86; }
+    #pending-box .side-title { background: #f1f2f2; color: var(--ink); border-bottom: 1px dashed #8a8a86; }
+    .pend-seats { display: flex; gap: 12px; padding: 12px; }
+    #med-box { justify-self: end; }
+    .med-tree { display: flex; flex-direction: column; align-items: center; row-gap: var(--row-gap); padding: 12px; }
+    .med-row { display: flex; gap: 12px; }
+    .seat.pending { border-style: dashed; border-top-style: dashed; }
+    .seat .tbd { display: inline-block; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: calc(var(--title-size) * 0.7); letter-spacing: .08em; color: #fff; background: #6f6f6b; border-radius: 3px; padding: 1px 5px; margin-right: 5px; vertical-align: 1px; }
     .um { border: 2px solid var(--navy); border-radius: 8px; background: #fff; overflow: hidden; }
     .um .um-title { background: var(--navy); color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 16px; letter-spacing: .14em; text-transform: uppercase; text-align: center; padding: 7px 12px; }
     .um .um-seats { display: flex; gap: 12px; padding: 12px; }
@@ -205,10 +217,24 @@
         <div class="body" id="body">
             <svg class="lines" id="lines"></svg>
 
-            <div class="um-row">
-                <div class="um" id="um">
-                    <div class="um-title">Management</div>
-                    <div class="um-seats" id="um-seats"></div>
+            <div class="top-row">
+                <div class="side-box" id="pending-box">
+                    <div class="side-title">Pending placement &middot; reports to Management</div>
+                    <div class="pend-seats" id="pend-seats"></div>
+                </div>
+                <div class="top-center">
+                    <div id="vis-slot"></div>
+                    <div class="um" id="um">
+                        <div class="um-title">Management</div>
+                        <div class="um-seats" id="um-seats"></div>
+                    </div>
+                </div>
+                <div class="side-box" id="med-box">
+                    <div class="side-title">Medical &middot; Silverdale</div>
+                    <div class="med-tree">
+                        <div id="med-top"></div>
+                        <div class="med-row" id="med-row"></div>
+                    </div>
                 </div>
             </div>
 
@@ -312,6 +338,12 @@ if (typeof window.SEATS === 'undefined') {
         el.dataset.id = id;
         el.innerHTML = `<div class="t"><span></span></div><div class="slot"></div>`;
         el.querySelector('.t span').textContent = s.title;
+        if (s.openItem) {
+            const tbd = document.createElement('span');
+            tbd.className = 'tbd';
+            tbd.textContent = 'TBD ' + s.openItem;
+            el.querySelector('.t span').prepend(tbd);
+        }
         if (s.location) {
             const loc = document.createElement('div');
             loc.className = 'loc';
@@ -333,6 +365,13 @@ if (typeof window.SEATS === 'undefined') {
     // Management seats, in the order given at the 12/3 meeting.
     const umSeats = document.getElementById('um-seats');
     ['um-hr', 'um-clinical', 'um-ops'].forEach(id => umSeats.appendChild(seatEl(id)));
+    document.getElementById('vis-slot').appendChild(seatEl('vis', 'sup'));
+    // Side boxes: their location is in the box title, so the seats drop their own tags.
+    const pendSeats = document.getElementById('pend-seats');
+    SEATS.filter(s => s.team === 'Pending placement').forEach(s => pendSeats.appendChild(seatEl(s.id, 'pending')));
+    document.getElementById('med-top').appendChild(seatEl('md', 'sup'));
+    ['med-ma1', 'med-ma2'].forEach(id => document.getElementById('med-row').appendChild(seatEl(id)));
+    document.querySelectorAll('.side-box .seat .loc').forEach(tag => tag.remove());
 
     // Grid placement: [id, col, row, kind, colSpan]. Rows: 1 = supervisors/managers, 2 = leads, 3+ = team seats.
     // One band so every tier sits on one line. Groups that would run too wide stack in a column.
@@ -387,38 +426,12 @@ if (typeof window.SEATS === 'undefined') {
         });
     });
 
-    // Connections: [from, to, style]. 'report' = solid reporting line, 'lead' = dotted lead line.
+    // Reporting lines come from chart-data.js. Pending seats report to Management but sit in their own box.
     // Children stacked in one column are joined by a rail on their left side.
-    const LINKS = [
-        ['um', 'fo-mgr', 'report'], ['um', 'tc-sup', 'report'], ['um', 'ins-lead', 'report'],
-        ['um', 'cl-sup', 'report'], ['um', 'bl-sup', 'report'], ['um', 'dd', 'report'],
-        ['um', 'sa-liaison', 'report'], ['um', 'sa-ap', 'report'], ['um', 'sa-lab', 'report'], ['um', 'bl-dme', 'report'],
-
-        ['fo-mgr', 'fo-bv-lead', 'report'], ['fo-mgr', 'fo-fw-lead', 'report'], ['fo-mgr', 'fo-sd-lead', 'report'],
-        ['fo-mgr', 'fo-nps-lead', 'report'], ['fo-mgr', 'fo-sched', 'report'],
-        ['fo-mgr', 'fo-va1', 'report'], ['fo-mgr', 'fo-va2', 'report'],
-        ['fo-bv-lead', 'fo-bv-rec1', 'lead'], ['fo-bv-lead', 'fo-bv-rec2', 'lead'],
-        ['fo-fw-lead', 'fo-fw-rec1', 'lead'], ['fo-fw-lead', 'fo-fw-rec2', 'lead'],
-        ['fo-sd-lead', 'fo-sd-rec1', 'lead'], ['fo-sd-lead', 'fo-sd-rec2', 'lead'],
-        ['fo-nps-lead', 'fo-nps-1', 'lead'],
-
-        ['tc-sup', 'tc-bv', 'report'], ['tc-sup', 'tc-fw', 'report'],
-        ['ins-lead', 'ins-1', 'lead'],
-
-        ['cl-sup', 'cl-bv-lead', 'report'], ['cl-sup', 'cl-lead', 'report'], ['cl-sup', 'cl-fw-lead', 'report'],
-        ['cl-bv-lead', 'cl-bv-a1', 'lead'], ['cl-bv-lead', 'cl-bv-a2', 'lead'],
-        ['cl-lead', 'cl-sd-a1', 'lead'], ['cl-lead', 'cl-sd-a2', 'lead'], ['cl-lead', 'cl-sd-a3', 'lead'],
-        ['cl-fw-lead', 'cl-fw-a1', 'lead'], ['cl-fw-lead', 'cl-fw-a2', 'lead'],
-
-        ['bl-sup', 'bl-lead', 'report'],
-        ['bl-lead', 'bl-1', 'lead'], ['bl-lead', 'bl-2', 'lead'], ['bl-lead', 'bl-3', 'lead'],
-
-        ['dd', 'dp-sd1', 'report'], ['dd', 'dp-sd2', 'report'], ['dd', 'dp-sd3', 'report'],
-        ['dd', 'dp-bf1', 'report'], ['dd', 'dp-bf2', 'report']
-    ];
+    const LINKS = SEAT_LINKS.filter(([, , style]) => style !== 'pending');
 
     const TIERS = [
-        ['um', null, 'Management'],
+        ['vis', null, 'Visionary'], ['um', null, 'Management'],
         ['band1', 1, 'Supervisors'], ['band1', 2, 'Leads'], ['band1', [3, 6], 'Team seats']
     ];
 
@@ -494,7 +507,7 @@ if (typeof window.SEATS === 'undefined') {
             return { t: Math.min(...items.map(r => r.t)), b: Math.max(...items.map(r => r.b)) };
         };
         TIERS.forEach(([where, rows, label]) => {
-            const span = where === 'um' ? um : rowSpan(where, rows);
+            const span = rows === null ? R(node(where)) : rowSpan(where, rows);
             const el = document.createElement('div');
             el.className = 'tier';
             el.style.top = span.t + 'px';

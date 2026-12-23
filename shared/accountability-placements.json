@@ -1,0 +1,62 @@
+{
+  "updatedAt": "2026-12-23T19:02:13.474Z",
+  "placements": {
+    "vis": "Tanya Kushner, DDS",
+    "um-hr": "Laura Holt",
+    "um-clinical": "Tanya Kushner, DDS",
+    "um-ops": "David Lewis",
+    "fo-mgr": "Katie Fanua",
+    "fo-bv-rec1": "Jordan Staley",
+    "fo-fw-lead": "Kristen",
+    "fo-fw-rec1": "Daisy Martinez",
+    "fo-sd-lead": "Simon Tavoi",
+    "fo-sd-rec1": "Skylar Sbragia",
+    "fo-nps-lead": "Zuleica Ramirez",
+    "fo-nps-1": "Jocelyn Hawk",
+    "fo-sched": "Claire King",
+    "fo-va1": "Demi Platino",
+    "fo-va2": "Barbie Loyola",
+    "tc-sup": "Sue Beck",
+    "tc-bv": "Ashley Olsen",
+    "tc-fw": "Serina Sok",
+    "ins-lead": "Stefanie Allen",
+    "ins-1": "Fatima Gerasmio",
+    "cl-sup": "Victoria Jones",
+    "cl-bv-lead": "Sumiko Haugen",
+    "cl-lead": "Breanna Hethcock",
+    "cl-sd-a1": "Gabby Pearson",
+    "cl-sd-a2": "Nancy Smith",
+    "cl-sd-a3": "Heidi Hartsock",
+    "bl-sup": "Emma McCutchen",
+    "bl-lead": "Brianna Harding",
+    "bl-1": "Courtney Madlung",
+    "bl-2": "Caitlin Carter",
+    "bl-3": "Yekaterina Kuznyuk",
+    "dd": "Tanya Kushner, DDS",
+    "dp-sd1": "Gemma Kwolek, DDS",
+    "dp-sd2": "Elizabeth Smith, DMD",
+    "dp-sd3": "Daniel Stuardo, DMD",
+    "dp-bf1": "Bita Maraghehpour, DDS, MPH, DABOP",
+    "dp-bf2": "Rattan Bains, DMD",
+    "sa-liaison": "Lindsay Theriault",
+    "sa-ap": "Josy Haggard",
+    "sa-lab": "Chris Dryer",
+    "bl-dme": "Tyanna Trail",
+    "pend-records": "Hailey Dolmseth",
+    "pend-dme": "Patrick Mercurio",
+    "pend-va1": "Danica Siquioco",
+    "pend-va2": "Ritchie Latasa",
+    "pend-clin": "Evelyn Simington",
+    "md": "Joseph G Smith, DNP",
+    "med-ma1": "Laetixia Dujon",
+    "med-ma2": "Mary Abastillas"
+  },
+  "people": {
+    "added": [
+      {
+        "name": "Anahita Afkham"
+      }
+    ],
+    "removed": []
+  }
+}

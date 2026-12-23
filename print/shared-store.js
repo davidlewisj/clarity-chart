@@ -4,7 +4,8 @@
 // A local copy keeps the page usable offline and holds changes that are not saved yet.
 (() => {
     const REPO = { owner: 'davidlewisj', repo: 'clarity-chart', branch: 'main', path: 'shared/accountability-placements.json' };
-    const PAGES_COPY = '../' + REPO.path;
+    // The published copy sits at the site root; resolve it from this script so any page can load the store.
+    const PAGES_COPY = new URL('../' + REPO.path, (document.currentScript && document.currentScript.src) || location.href).href;
     const TOKEN_KEY = 'clarity-chart-github-token-v1';
     const CACHE_KEY = 'accountability-chart-shared-cache-v1';
     // Per-browser keys from before sharing; read once to carry unsaved work over.
