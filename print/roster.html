@@ -14,9 +14,17 @@
     body { font-family: 'Archivo Narrow', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .page { position: relative; overflow: hidden; margin: 0 auto; }
     @media screen {
-        body { background: #e9edf2; padding: 24px 0; }
-        .page { background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
+        body { background: #e9edf2; padding: 24px 16px 72px; }
+        /* The preview is zoomed with a transform, so the print layout never changes. */
+        .page-wrap { position: relative; margin: 0 auto; }
+        .page { position: absolute; top: 0; left: 0; transform-origin: top left; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
     }
+    .zoom-bar { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; border: 1px solid #c9d2dc; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.12); overflow: hidden; font-family: 'Montserrat', sans-serif; }
+    .zoom-bar button { border: 0; background: #fff; color: var(--navy); font-family: 'Montserrat', sans-serif; font-weight: 600; cursor: pointer; height: 36px; }
+    .zoom-bar button:hover { background: #f0f3f7; }
+    .zoom-bar .step { width: 38px; font-size: 20px; line-height: 1; }
+    .zoom-bar .fit { min-width: 64px; padding: 0 10px; font-size: 12.5px; border-left: 1px solid #e3e7ec; border-right: 1px solid #e3e7ec; }
+    body.panning, body.panning * { cursor: grabbing !important; user-select: none; }
     .doc { position: absolute; top: 0; left: 0; width: 7.6in; transform-origin: top left; }
 
     .header { display: flex; align-items: center; gap: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--gold); margin-bottom: 12px; }
@@ -42,12 +50,22 @@
     .unplaced { margin: 2px 0 0; font-size: 11.5px; line-height: 1.4; }
     .screen-bar { display: flex; justify-content: center; margin: 0 0 14px; }
     .screen-bar button { border: 0; background: var(--navy); color: #fff; border-radius: 8px; padding: 9px 16px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13px; cursor: pointer; }
-    @media print { .screen-bar, .banner { display: none !important; } }
+    @media print {
+        .screen-bar, .banner, .zoom-bar { display: none !important; }
+        .page-wrap { width: auto !important; height: auto !important; }
+        .page { transform: none !important; }
+    }
     #unsaved[hidden] { display: none; }
 </style>
 </head>
 <body>
 <div class="screen-bar"><button type="button" id="print-btn">Print seat roster</button></div>
+<div class="zoom-bar" id="zoom-bar" role="group" aria-label="Zoom">
+    <button type="button" class="step" id="zoom-out" title="Zoom out (Ctrl -)" aria-label="Zoom out">&minus;</button>
+    <button type="button" class="fit" id="zoom-fit" title="Fit to window (Ctrl 0)" aria-label="Fit to window">Fit</button>
+    <button type="button" class="step" id="zoom-in" title="Zoom in (Ctrl +)" aria-label="Zoom in">+</button>
+</div>
+<div class="page-wrap" id="page-wrap">
 <div class="page" id="page">
     <div class="doc" id="doc">
         <div class="header">
@@ -62,6 +80,7 @@
         <div class="cols" id="cols"></div>
         <div class="notes" id="notes"></div>
     </div>
+</div>
 </div>
 <script src="chart-data.js"></script>
 <script src="shared-store.js"></script>
@@ -214,7 +233,79 @@ if (typeof window.SEATS === 'undefined') {
         doc.style.transform = `scale(${s})`;
         document.documentElement.dataset.scale = s.toFixed(4);
         document.documentElement.dataset.ready = '1';
+        fitScreen();
     };
+
+    // On screen, the page fits the window width (never above its printed size) until someone zooms.
+    // 100% is the printed size; zoom is a transform on the page, so printing never changes.
+    let userZoom = null; // null = fit to window
+    const ZOOM_MIN = 0.25, ZOOM_MAX = 3;
+    const PAGE_W = (8.5 - 0.9) * 96, PAGE_H = (11 - 0.9) * 96;
+    const fitZoom = () => Math.min(1, (document.documentElement.clientWidth - 32) / PAGE_W);
+    const currentZoom = () => userZoom == null ? fitZoom() : userZoom;
+    const fitScreen = () => {
+        const page = document.getElementById('page');
+        const wrap = document.getElementById('page-wrap');
+        const z = currentZoom();
+        page.style.transform = `scale(${z})`;
+        wrap.style.width = (PAGE_W * z) + 'px';
+        wrap.style.height = (PAGE_H * z) + 'px';
+        document.documentElement.dataset.zoom = z.toFixed(4);
+        const fitBtn = document.getElementById('zoom-fit');
+        fitBtn.textContent = userZoom == null ? 'Fit' : Math.round(z * 100) + '%';
+        fitBtn.title = userZoom == null ? `Fit to window (${Math.round(z * 100)}%)` : 'Fit to window (Ctrl 0)';
+        document.getElementById('zoom-out').disabled = z <= ZOOM_MIN + 1e-6;
+        document.getElementById('zoom-in').disabled = z >= ZOOM_MAX - 1e-6;
+    };
+    // Zoom to z, keeping the point under (cx, cy) on screen still (defaults to the window center).
+    const setZoom = (z, cx, cy) => {
+        const page = document.getElementById('page');
+        const old = currentZoom();
+        if (cx == null) { cx = window.innerWidth / 2; cy = window.innerHeight / 2; }
+        const before = page.getBoundingClientRect();
+        const px = (cx - before.left) / old, py = (cy - before.top) / old;
+        userZoom = z == null ? null : Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
+        fitScreen();
+        if (userZoom == null) return;
+        const after = page.getBoundingClientRect();
+        window.scrollBy(after.left + px * userZoom - cx, after.top + py * userZoom - cy);
+    };
+    const ZOOM_STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+    const stepZoom = (dir, cx, cy) => {
+        const z = currentZoom();
+        const next = dir > 0 ? ZOOM_STEPS.find(v => v > z + 0.005) : [...ZOOM_STEPS].reverse().find(v => v < z - 0.005);
+        setZoom(next == null ? (dir > 0 ? ZOOM_MAX : ZOOM_MIN) : next, cx, cy);
+    };
+    document.getElementById('zoom-in').addEventListener('click', () => stepZoom(1));
+    document.getElementById('zoom-out').addEventListener('click', () => stepZoom(-1));
+    document.getElementById('zoom-fit').addEventListener('click', () => setZoom(null));
+    // Ctrl/Cmd + scroll, and trackpad pinch (sent as Ctrl + wheel), zoom around the pointer.
+    window.addEventListener('wheel', e => {
+        if (!(e.ctrlKey || e.metaKey)) return;
+        e.preventDefault();
+        setZoom(currentZoom() * Math.exp(-e.deltaY * 0.0025), e.clientX, e.clientY);
+    }, { passive: false });
+    // Ctrl/Cmd + plus, minus and 0 zoom the roster instead of the whole browser page.
+    window.addEventListener('keydown', e => {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+        if (e.key === '=' || e.key === '+') { e.preventDefault(); stepZoom(1); }
+        else if (e.key === '-' || e.key === '_') { e.preventDefault(); stepZoom(-1); }
+        else if (e.key === '0') { e.preventDefault(); setZoom(null); }
+    });
+    // Drag the page with the mouse to pan when it is bigger than the window.
+    document.getElementById('page-wrap').addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        if (e.target.closest('button, input, select, a')) return;
+        if (document.documentElement.scrollWidth <= window.innerWidth && document.documentElement.scrollHeight <= window.innerHeight) return;
+        const sx = e.clientX, sy = e.clientY, ox = window.scrollX, oy = window.scrollY;
+        e.preventDefault();
+        document.body.classList.add('panning');
+        const move = ev => window.scrollTo(ox - (ev.clientX - sx), oy - (ev.clientY - sy));
+        const up = () => { document.body.classList.remove('panning'); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+    });
+    window.addEventListener('resize', fitScreen);
 
     // Keep in step with the chart: same-browser edits arrive through storage, others' through a refresh.
     window.addEventListener('storage', e => { if (e.key === SharedStore.CACHE_KEY) { current = SharedStore.getCache(); render(); } });
