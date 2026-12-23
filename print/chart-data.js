@@ -11,10 +11,10 @@ window.CHART_META = {
 };
 
 window.SEATS = [
-    // Upper Management (one box, three seats)
-    { id: 'um-hr', team: 'Upper Management', title: 'HR Manager', person: 'Laura Holt' },
-    { id: 'um-clinical', team: 'Upper Management', title: 'Clinical Manager', person: 'Tanya Kushner, DDS' },
-    { id: 'um-ops', team: 'Upper Management', title: 'Operations Manager', person: 'David Lewis' },
+    // Management (one box, three seats)
+    { id: 'um-hr', team: 'Management', title: 'HR Manager', person: 'Laura Holt' },
+    { id: 'um-clinical', team: 'Management', title: 'Clinical Manager', person: 'Tanya Kushner, DDS' },
+    { id: 'um-ops', team: 'Management', title: 'Operations Manager', person: 'David Lewis' },
 
     // Front office / admin team
     { id: 'fo-mgr', team: 'Front Office / Admin', title: 'Front Office Manager', person: 'Katie Fanua' },
@@ -70,11 +70,11 @@ window.SEATS = [
     { id: 'dp-bf1', team: 'Dental Providers', title: 'Dental Provider', location: ['Bellevue', 'Federal Way'], person: 'Bita Maraghehpour, DDS, MPH, DABOP' },
     { id: 'dp-bf2', team: 'Dental Providers', title: 'Dental Provider', location: ['Bellevue', 'Federal Way'], person: 'Rattan Bains, DMD' },
 
-    // Standalone roles reporting to Upper Management
-    { id: 'sa-liaison', team: 'Reports to Upper Management', title: 'Practice Liaison', person: 'Lindsay Theriault' },
-    { id: 'sa-ap', team: 'Reports to Upper Management', title: 'Accounts Payable Specialist / Administrative Assistant', person: 'Josy Haggard' },
-    { id: 'sa-lab', team: 'Reports to Upper Management', title: 'Lab Tech', person: 'Chris Dryer' },
-    { id: 'bl-dme', team: 'Reports to Upper Management', title: 'DME Tech', mark: '*', person: 'Tyanna Trail' }
+    // Standalone roles reporting to Management
+    { id: 'sa-liaison', team: 'Reports to Management', title: 'Practice Liaison', person: 'Lindsay Theriault' },
+    { id: 'sa-ap', team: 'Reports to Management', title: 'Accounts Payable Specialist / Administrative Assistant', person: 'Josy Haggard' },
+    { id: 'sa-lab', team: 'Reports to Management', title: 'Lab Tech', person: 'Chris Dryer' },
+    { id: 'bl-dme', team: 'Reports to Management', title: 'DME Tech', mark: '*', person: 'Tyanna Trail' }
 ];
 
 // Open items: dashed TBD placeholders on the chart, listed at the bottom.
@@ -95,4 +95,4 @@ window.FOOTNOTES = [
     { mark: '*', text: 'DME Tech: moves fully to billing once the DME wind-down is complete.' }
 ];
 
-window.LEGEND_LEAD = 'Lead = hierarchy of knowledge. Leads are the go-to for process questions and training at their location or team. They do not manage people, approve PTO, or handle HR. People issues go to the supervisor/manager or upper management; any team member can go to anyone above them.';
+window.LEGEND_LEAD = 'Lead = hierarchy of knowledge. Leads are the go-to for process questions and training at their location or team. They do not manage people, approve PTO, or handle HR. People issues go to the supervisor/manager or management; any team member can go to anyone above them.';
