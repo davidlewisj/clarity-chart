@@ -1947,11 +1947,6 @@
                                     </div>
                                 )}
                             </div>
-                            <div className="inline-flex items-center rounded-xl border border-slate-200 bg-white overflow-hidden">
-                                <button title="Zoom out" aria-label="Zoom out" onClick={() => setZoom(z => Math.max(0.1, z - 0.1))} className="p-2.5 text-slate-600 hover:bg-slate-50"><ZoomOutIcon /></button>
-                                <div className="text-[11px] font-bold text-slate-600 min-w-[56px] px-2 text-center border-x border-slate-200">{Math.round(zoom * 100)}%</div>
-                                <button title="Zoom in" aria-label="Zoom in" onClick={() => setZoom(z => Math.min(2, z + 0.1))} className="p-2.5 text-slate-600 hover:bg-slate-50"><ZoomInIcon /></button>
-                            </div>
                             <button title="Undo" aria-label="Undo" onClick={handleUndo} className="p-2.5 rounded-xl border bg-white text-slate-600 border-slate-200"><UndoIcon /></button>
                             <button title="Redo" aria-label="Redo" onClick={handleRedo} className="p-2.5 rounded-xl border bg-white text-slate-600 border-slate-200"><RedoIcon /></button>
                             <input ref={importInputRef} type="file" accept="application/json" className="hidden" onChange={handleImportData} />
@@ -2011,6 +2006,17 @@
                                         </div>
                                     )}
                                 </div>
+                            </div>
+                            <div
+                                className="absolute right-4 bottom-4 z-[60] inline-flex items-center rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden"
+                                role="group"
+                                aria-label="Zoom"
+                                onPointerDown={(e) => e.stopPropagation()}
+                                onWheel={(e) => e.stopPropagation()}
+                            >
+                                <button type="button" title="Zoom out" aria-label="Zoom out" disabled={zoom <= 0.1 + 1e-6} onClick={() => setZoom(z => Math.max(0.1, Math.round((z - 0.1) * 100) / 100))} className="p-3 text-[#054E9C] hover:bg-slate-50 disabled:opacity-40"><ZoomOutIcon /></button>
+                                <button type="button" title="Reset zoom" aria-label={`Zoom ${Math.round(zoom * 100)} percent. Reset zoom`} onClick={() => { setPan({ x: 0, y: 0 }); setZoom(getResponsiveDefaultZoom()); }} className="text-xs font-bold text-[#054E9C] min-w-[64px] px-2 py-3 text-center border-x border-slate-200 hover:bg-slate-50">{Math.round(zoom * 100)}%</button>
+                                <button type="button" title="Zoom in" aria-label="Zoom in" disabled={zoom >= 2 - 1e-6} onClick={() => setZoom(z => Math.min(2, Math.round((z + 0.1) * 100) / 100))} className="p-3 text-[#054E9C] hover:bg-slate-50 disabled:opacity-40"><ZoomInIcon /></button>
                             </div>
                         </div>
 
