@@ -42,7 +42,7 @@
     .header h1 { margin: 0; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 36px; color: var(--navy); line-height: 1; }
     .header p { margin: 7px 0 0; font-size: 16px; letter-spacing: .02em; }
 
-    .body { position: relative; padding-left: 74px; padding-right: 14px; padding-bottom: 6px; }
+    .body { position: relative; padding-left: 14px; padding-right: 14px; padding-bottom: 6px; }
     .lines { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 1; }
 
     /* Top row: Visionary over Management in the middle, Pending placement on the left, Medical on the right. */
@@ -81,15 +81,10 @@
     .seat .mark { color: var(--navy); margin-left: 2px; }
 
 
-    .tier { position: absolute; left: 0; width: 34px; display: flex; align-items: center; justify-content: center; z-index: 2; }
-    .tier span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--navy); white-space: nowrap; }
-    .tier::after { content: ''; position: absolute; right: 0; top: 2px; bottom: 2px; width: 4px; border-radius: 2px; background: var(--gold); }
 
 
-    .legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .legend-row svg { flex: none; }
-    .legend-def { margin: 6px 0 0; }
-    .bottom { display: grid; grid-template-columns: 1fr 1.6fr; gap: 40px; margin-top: 26px; padding-top: 14px; border-top: 2px solid var(--gold); font-size: 15.5px; line-height: 1.4; }
+    .bottom { display: grid; grid-template-columns: 1fr; gap: 40px; margin-top: 26px; padding-top: 14px; border-top: 2px solid var(--gold); font-size: 15.5px; line-height: 1.4; }
+    .bottom[hidden] { display: none; }
     .bottom .fn-head { margin-top: 12px; }
     .bottom h2 { margin: 0 0 6px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); }
     .open-items { margin: 0; padding-left: 20px; columns: 2; column-gap: 34px; }
@@ -241,14 +236,7 @@
             <div class="band" id="band1"></div>
         </div>
 
-        <div class="bottom">
-            <section>
-                <h2>Legend</h2>
-                <div class="legend-row"><svg width="46" height="10"><line x1="1" y1="5" x2="45" y2="5" stroke="#054E9C" stroke-width="2"/></svg><span><b>Solid line:</b> reporting line</span></div>
-                <div class="legend-row"><svg width="46" height="10"><line x1="2" y1="5" x2="45" y2="5" stroke="#1AB1E5" stroke-width="2.4" stroke-dasharray="0.1 5" stroke-linecap="round"/></svg><span><b>Dotted line:</b> lead relationship (knowledge, not management)</span></div>
-                <p class="legend-def" id="legend-lead"></p>
-                <p class="footnote muted">Names go on sticky notes in the blank space under each title. A box with no sticky note is a vacant seat.</p>
-            </section>
+        <div class="bottom" id="bottom">
             <section id="notes-section">
                 <h2 id="open-head">Open items (TBD)</h2>
                 <ol class="open-items" id="open-items"></ol>
@@ -325,7 +313,6 @@ if (typeof window.SEATS === 'undefined') {
 
     document.getElementById('doc-sub').textContent =
         `${CHART_META.org} · Effective ${CHART_META.effective} · Reprinted quarterly`;
-    document.getElementById('legend-lead').textContent = LEGEND_LEAD;
     document.getElementById('footnotes').textContent = FOOTNOTES.map(f => `${f.mark} ${f.text}`).join('  ');
     const ol = document.getElementById('open-items');
     OPEN_ITEMS.forEach(o => { const li = document.createElement('li'); li.textContent = o.text; ol.appendChild(li); });
@@ -333,7 +320,7 @@ if (typeof window.SEATS === 'undefined') {
     document.getElementById('open-head').hidden = ol.hidden = !OPEN_ITEMS.length;
     document.getElementById('fn-head').hidden = document.getElementById('footnotes').hidden = !FOOTNOTES.length;
     document.getElementById('fn-head').style.marginTop = OPEN_ITEMS.length ? '' : '0';
-    document.getElementById('notes-section').hidden = !OPEN_ITEMS.length && !FOOTNOTES.length;
+    document.getElementById('bottom').hidden = !OPEN_ITEMS.length && !FOOTNOTES.length;
 
     const seatEl = (id, kind) => {
         const s = seatById[id];
@@ -443,11 +430,6 @@ if (typeof window.SEATS === 'undefined') {
     // Children stacked in one column are joined by a rail on their left side.
     const LINKS = SEAT_LINKS.filter(([, , style]) => style !== 'pending');
 
-    const TIERS = [
-        ['vis', null, 'Visionary'], ['um', null, 'Management'],
-        ['band1', 1, 'Supervisors'], ['band1', 2, 'Leads'], ['band1', [3, 7], 'Team seats']
-    ];
-
     const draw = () => {
         const body = document.getElementById('body');
         const origin = body.getBoundingClientRect();
@@ -508,26 +490,6 @@ if (typeof window.SEATS === 'undefined') {
                 d += stacked ? ` H${c.l - 7} V${c.cy} H${c.l}` : ` H${c.cx} V${c.t}`;
             }
             path(d, style);
-        });
-
-        // Tier labels in the left gutter.
-        body.querySelectorAll('.tier').forEach(n => n.remove());
-        const rowSpan = (bandId, rows) => {
-            const items = [...document.getElementById(bandId).children].filter(ch => {
-                const row = parseInt(ch.style.gridRow, 10);
-                return Array.isArray(rows) ? row >= rows[0] && row <= rows[1] : row === rows;
-            }).map(R);
-            return { t: Math.min(...items.map(r => r.t)), b: Math.max(...items.map(r => r.b)) };
-        };
-        TIERS.forEach(([where, rows, label]) => {
-            const span = rows === null ? R(node(where)) : rowSpan(where, rows);
-            const el = document.createElement('div');
-            el.className = 'tier';
-            el.style.top = span.t + 'px';
-            el.style.height = (span.b - span.t) + 'px';
-            el.innerHTML = '<span></span>';
-            el.querySelector('span').textContent = label;
-            body.appendChild(el);
         });
     };
 

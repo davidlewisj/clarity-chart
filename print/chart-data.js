@@ -144,5 +144,3 @@ window.OPEN_ITEMS = [];
 window.PENDING_PEOPLE = [];
 
 window.FOOTNOTES = [];
-
-window.LEGEND_LEAD = 'Lead = hierarchy of knowledge. Leads are the go-to for process questions and training at their location or team. They do not manage people, approve PTO, or handle HR. People issues go to the supervisor/manager or management; any team member can go to anyone above them.';
