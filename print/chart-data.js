@@ -74,8 +74,8 @@ window.SEATS = [
     // Dental providers (unchanged from current chart)
     { id: 'dd', team: 'Dental Providers', title: 'Dental Director', person: 'Tanya Kushner, DDS' },
     { id: 'dp-sd1', team: 'Dental Providers', title: 'Dental Provider', location: 'Silverdale', person: 'Gemma Kwolek, DDS' },
-    { id: 'dp-sd2', team: 'Dental Providers', title: 'Dental Provider', location: 'Silverdale', person: 'Elizabeth Smith, DMD' },
     { id: 'dp-sd3', team: 'Dental Providers', title: 'Dental Provider', location: 'Silverdale', person: 'Daniel Stuardo, DMD' },
+    { id: 'dp-bv1', team: 'Dental Providers', title: 'Dental Provider', location: 'Bellevue', person: 'Elizabeth Smith, DMD' },
     { id: 'dp-bf1', team: 'Dental Providers', title: 'Dental Provider', location: ['Bellevue', 'Federal Way'], person: 'Bita Maraghehpour, DDS, MPH, DABOP' },
     { id: 'dp-bf2', team: 'Dental Providers', title: 'Dental Provider', location: ['Bellevue', 'Federal Way'], person: 'Rattan Bains, DMD' },
 
@@ -129,7 +129,7 @@ window.SEAT_LINKS = [
     ['bl-sup', 'bl-lead', 'report'],
     ['bl-lead', 'bl-1', 'lead'], ['bl-lead', 'bl-2', 'lead'], ['bl-lead', 'bl-3', 'lead'], ['bl-lead', 'bl-4', 'lead'],
 
-    ['dd', 'dp-sd1', 'report'], ['dd', 'dp-sd2', 'report'], ['dd', 'dp-sd3', 'report'],
+    ['dd', 'dp-sd1', 'report'], ['dd', 'dp-sd3', 'report'], ['dd', 'dp-bv1', 'report'],
     ['dd', 'dp-bf1', 'report'], ['dd', 'dp-bf2', 'report'],
 
     ['rec-sup', 'rec-1', 'report'],
@@ -141,7 +141,7 @@ window.SEAT_LINKS = [
 window.OPEN_ITEMS = [];
 
 // People named in the open items who have no seat yet: listed in the roster drawer so they can be placed once decided.
-window.PENDING_PEOPLE = ['Dayton'];
+window.PENDING_PEOPLE = [];
 
 window.FOOTNOTES = [];
 

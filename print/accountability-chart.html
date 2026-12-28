@@ -383,7 +383,7 @@ if (typeof window.SEATS === 'undefined') {
 
     // Grid placement: [id, col, row, kind, colSpan]. Rows: 1 = supervisors/managers, 2 = leads, 3+ = team seats.
     // One band so every tier sits on one line. Groups that would run too wide stack in a column.
-    const BAND1 = { cols: 16, rows: 7, items: [
+    const BAND1 = { cols: 17, rows: 7, items: [
         ['fo-mgr', 1, 1, 'sup', 5],
         ['fo-bv-lead', 1, 2, 'lead'], ['fo-fw-lead', 2, 2, 'lead'], ['fo-sd-lead', 3, 2, 'lead'], ['fo-nps-lead', 4, 2, 'lead'],
         ['fo-bv-rec1', 1, 3], ['fo-bv-rec2', 1, 4],
@@ -400,11 +400,12 @@ if (typeof window.SEATS === 'undefined') {
         ['cl-remote', 11, 3],
         ['bl-sup', 12, 1, 'sup'],
         ['bl-lead', 12, 2, 'lead'], ['bl-1', 12, 3], ['bl-2', 12, 4], ['bl-3', 12, 5], ['bl-4', 12, 6],
-        ['dd', 13, 1, 'sup', 2],
-        ['dp-sd1', 13, 3], ['dp-sd2', 13, 4], ['dp-sd3', 13, 5],
-        ['dp-bf1', 14, 3], ['dp-bf2', 14, 4],
-        ['rec-sup', 15, 1, 'sup'], ['rec-1', 15, 3],
-        ['sa-liaison', 16, 3], ['sa-ap', 16, 4], ['sa-lab', 16, 5], ['sa-va', 16, 6]
+        ['dd', 13, 1, 'sup', 3],
+        ['dp-sd1', 13, 3], ['dp-sd3', 13, 4],
+        ['dp-bv1', 14, 3],
+        ['dp-bf1', 15, 3], ['dp-bf2', 15, 4],
+        ['rec-sup', 16, 1, 'sup'], ['rec-1', 16, 3],
+        ['sa-liaison', 17, 3], ['sa-ap', 17, 4], ['sa-lab', 17, 5], ['sa-va', 17, 6]
     ]};
 
     const buildBand = (el, spec) => {
