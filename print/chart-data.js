@@ -91,11 +91,6 @@ window.SEATS = [
 
     // Pending placement: people whose seat is not final yet, shown in a box beside Management.
     // Give each one `openItem` (its number in OPEN_ITEMS) and a ['um', id, 'pending'] link. None at the moment.
-
-    // Medical: its own team, shown beside the main chart.
-    { id: 'md', team: 'Medical', title: 'Medical Director', location: 'Silverdale', person: 'Joseph G Smith, DNP' },
-    { id: 'med-ma1', team: 'Medical', title: 'Medical Assistant', location: 'Silverdale', person: 'Laetixia Dujon' },
-    { id: 'med-ma2', team: 'Medical', title: 'Medical Assistant', location: 'Silverdale', person: 'Mary Abastillas' }
 ];
 
 // Reporting lines: [from, to, style]. 'um' is the Management box.
@@ -132,9 +127,7 @@ window.SEAT_LINKS = [
     ['dd', 'dp-sd1', 'report'], ['dd', 'dp-sd3', 'report'], ['dd', 'dp-bv1', 'report'],
     ['dd', 'dp-bf1', 'report'], ['dd', 'dp-bf2', 'report'],
 
-    ['rec-sup', 'rec-1', 'report'],
-
-    ['md', 'med-ma1', 'report'], ['md', 'med-ma2', 'report']
+    ['rec-sup', 'rec-1', 'report']
 ];
 
 // Open items: dashed TBD placeholders on the chart, listed at the bottom.
@@ -144,3 +137,5 @@ window.OPEN_ITEMS = [];
 window.PENDING_PEOPLE = [];
 
 window.FOOTNOTES = [];
+
+window.LEGEND_LEAD = 'Lead = hierarchy of knowledge. Leads are the go-to for process questions and training at their location or team. They do not manage people, approve PTO, or handle HR. People issues go to the supervisor/manager or management; any team member can go to anyone above them.';

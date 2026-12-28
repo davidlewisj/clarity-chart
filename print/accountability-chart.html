@@ -45,7 +45,7 @@
     .body { position: relative; padding-left: 14px; padding-right: 14px; padding-bottom: 6px; }
     .lines { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 1; }
 
-    /* Top row: Visionary over Management in the middle, Pending placement on the left, Medical on the right. */
+    /* Top row: Visionary over Management in the middle, Pending placement (when any) on the left. */
     .top-row { display: grid; grid-template-columns: 1fr auto 1fr; column-gap: var(--col-gap); align-items: end; margin-bottom: 34px; position: relative; z-index: 2; }
     .top-center { display: flex; flex-direction: column; align-items: center; row-gap: var(--row-gap); }
     .side-box { border: 2px solid var(--navy); border-radius: 8px; overflow: hidden; }
@@ -53,9 +53,6 @@
     #pending-box { justify-self: start; border: 2px dashed #8a8a86; }
     #pending-box .side-title { background: #f1f2f2; color: var(--ink); border-bottom: 1px dashed #8a8a86; }
     .pend-seats { display: flex; gap: 12px; padding: 12px; }
-    #med-box { justify-self: end; }
-    .med-tree { display: flex; flex-direction: column; align-items: center; row-gap: var(--row-gap); padding: 12px; }
-    .med-row { display: flex; gap: 12px; }
     .seat.pending { border-style: dashed; border-top-style: dashed; }
     .seat .tbd { display: inline-block; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: calc(var(--title-size) * 0.7); letter-spacing: .08em; color: #fff; background: #6f6f6b; border-radius: 3px; padding: 1px 5px; margin-right: 5px; vertical-align: 1px; }
     .um { border: 2px solid var(--navy); border-radius: 8px; background: #fff; overflow: hidden; }
@@ -83,8 +80,14 @@
 
 
 
-    .bottom { display: grid; grid-template-columns: 1fr; gap: 40px; margin-top: 26px; padding-top: 14px; border-top: 2px solid var(--gold); font-size: 15.5px; line-height: 1.4; }
+    .bottom { display: flex; align-items: flex-start; gap: 40px; margin-top: 26px; padding-top: 14px; border-top: 2px solid var(--gold); font-size: 15.5px; line-height: 1.4; }
     .bottom[hidden] { display: none; }
+    .bottom #notes-section { flex: 1; }
+    /* Legend sits at the bottom right. */
+    .bottom .legend { margin-left: auto; max-width: 900px; }
+    .legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .legend-row svg { flex: none; }
+    .legend-def { margin: 6px 0 0; }
     .bottom .fn-head { margin-top: 12px; }
     .bottom h2 { margin: 0 0 6px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); }
     .open-items { margin: 0; padding-left: 20px; columns: 2; column-gap: 34px; }
@@ -224,13 +227,6 @@
                         <div class="um-seats" id="um-seats"></div>
                     </div>
                 </div>
-                <div class="side-box" id="med-box">
-                    <div class="side-title">Medical &middot; Silverdale</div>
-                    <div class="med-tree">
-                        <div id="med-top"></div>
-                        <div class="med-row" id="med-row"></div>
-                    </div>
-                </div>
             </div>
 
             <div class="band" id="band1"></div>
@@ -242,6 +238,12 @@
                 <ol class="open-items" id="open-items"></ol>
                 <h2 class="fn-head" id="fn-head">Footnotes</h2>
                 <p class="footnote" id="footnotes"></p>
+            </section>
+            <section class="legend" id="legend">
+                <h2>Legend</h2>
+                <div class="legend-row"><svg width="46" height="10"><line x1="1" y1="5" x2="45" y2="5" stroke="#054E9C" stroke-width="2"/></svg><span><b>Solid line:</b> reporting line</span></div>
+                <div class="legend-row"><svg width="46" height="10"><line x1="2" y1="5" x2="45" y2="5" stroke="#1AB1E5" stroke-width="2.4" stroke-dasharray="0.1 5" stroke-linecap="round"/></svg><span><b>Dotted line:</b> lead relationship (knowledge, not management)</span></div>
+                <p class="legend-def" id="legend-lead"></p>
             </section>
         </div>
     </div>
@@ -320,7 +322,8 @@ if (typeof window.SEATS === 'undefined') {
     document.getElementById('open-head').hidden = ol.hidden = !OPEN_ITEMS.length;
     document.getElementById('fn-head').hidden = document.getElementById('footnotes').hidden = !FOOTNOTES.length;
     document.getElementById('fn-head').style.marginTop = OPEN_ITEMS.length ? '' : '0';
-    document.getElementById('bottom').hidden = !OPEN_ITEMS.length && !FOOTNOTES.length;
+    document.getElementById('notes-section').hidden = !OPEN_ITEMS.length && !FOOTNOTES.length;
+    document.getElementById('legend-lead').textContent = LEGEND_LEAD;
 
     const seatEl = (id, kind) => {
         const s = seatById[id];
@@ -364,8 +367,6 @@ if (typeof window.SEATS === 'undefined') {
     pending.forEach(s => pendSeats.appendChild(seatEl(s.id, 'pending')));
     // With no pending seats the box stays in the grid (keeping Management centered) but is not shown.
     document.getElementById('pending-box').style.visibility = pending.length ? '' : 'hidden';
-    document.getElementById('med-top').appendChild(seatEl('md', 'sup'));
-    ['med-ma1', 'med-ma2'].forEach(id => document.getElementById('med-row').appendChild(seatEl(id)));
     document.querySelectorAll('.side-box .seat .loc').forEach(tag => tag.remove());
 
     // Grid placement: [id, col, row, kind, colSpan]. Rows: 1 = supervisors/managers, 2 = leads, 3+ = team seats.
