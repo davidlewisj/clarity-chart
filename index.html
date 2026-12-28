@@ -84,7 +84,7 @@
             const seatList = Array.isArray(window.SEATS) ? window.SEATS : [];
             if (!seatList.length) {
                 const missing = { id: 'vis', name: 'Chart data did not load', title: 'Refresh the page to try again', type: 'visionary' };
-                return { main: missing, medical: { ...missing, id: 'md' } };
+                return { main: missing };
             }
             const seats = Object.fromEntries(seatList.map(seat => [seat.id, seat]));
             const childrenOf = {};
@@ -116,10 +116,7 @@
                 if (children.length) node.children = children;
                 return node;
             };
-            return {
-                main: seats.vis ? seatNode('vis') : managementNode(),
-                medical: seats.md ? seatNode('md') : { id: 'md', name: VACANT_NAME, title: 'Medical Director', type: 'director', vacant: true }
-            };
+            return { main: seats.vis ? seatNode('vis') : managementNode() };
         };
 
         // The names each seat starts with in chart-data.js, used until the shared names load.
@@ -139,15 +136,14 @@
 
         const INITIAL_CHARTS = buildChartsFromSeats(DEFAULT_PLACEMENTS);
         const INITIAL_ORG_DATA = INITIAL_CHARTS.main;
-        const INITIAL_MEDICAL_DATA = INITIAL_CHARTS.medical;
+        const INITIAL_MEDICAL_DATA = null;
 
-        // The medical team lives in its own chart, separate from the main org chart.
-        const MEDICAL_ROOT_ID = 'md';
+        // One chart. The tab row only shows when there is more than one.
+        const MEDICAL_ROOT_ID = null;
         const CHART_DEFS = [
-            { id: 'main', name: 'Main' },
-            { id: 'medical', name: 'Medical' }
+            { id: 'main', name: 'Main' }
         ];
-        const DEFAULT_EXPANDED_IDS = ['vis', 'leadership', MEDICAL_ROOT_ID];
+        const DEFAULT_EXPANDED_IDS = ['vis', 'leadership'];
 
         const LEGACY_STORAGE_KEY = 'clarity-chart-org-data-v1';
         const STORAGE_KEY = 'clarity-chart-charts-v2';
@@ -1564,7 +1560,7 @@
                             <div className="h-10 w-px bg-slate-200 hidden md:block"></div>
                             <div className="shrink-0">
                                 <h1 className="font-extrabold text-slate-900 text-lg md:text-xl leading-none uppercase whitespace-nowrap">Clarity Chart</h1>
-                                <div className="flex items-center gap-3 mt-1.5" role="tablist" aria-label="Charts">
+                                {CHART_DEFS.length > 1 && <div className="flex items-center gap-3 mt-1.5" role="tablist" aria-label="Charts">
                                     {CHART_DEFS.map(def => (
                                         <button
                                             key={def.id}
@@ -1577,7 +1573,7 @@
                                             {def.name}
                                         </button>
                                     ))}
-                                </div>
+                                </div>}
                             </div>
                         </div>
                         <div className="w-full lg:w-auto overflow-x-auto overflow-y-visible">

@@ -74,8 +74,8 @@ window.SEATS = [
     // Dental providers (unchanged from current chart)
     { id: 'dd', team: 'Dental Providers', title: 'Dental Director', person: 'Tanya Kushner, DDS' },
     { id: 'dp-sd1', team: 'Dental Providers', title: 'Dental Provider', location: 'Silverdale', person: 'Gemma Kwolek, DDS' },
-    { id: 'dp-sd2', team: 'Dental Providers', title: 'Dental Provider', location: 'Silverdale', person: 'Elizabeth Smith, DMD' },
     { id: 'dp-sd3', team: 'Dental Providers', title: 'Dental Provider', location: 'Silverdale', person: 'Daniel Stuardo, DMD' },
+    { id: 'dp-bv1', team: 'Dental Providers', title: 'Dental Provider', location: 'Bellevue', person: 'Elizabeth Smith, DMD' },
     { id: 'dp-bf1', team: 'Dental Providers', title: 'Dental Provider', location: ['Bellevue', 'Federal Way'], person: 'Bita Maraghehpour, DDS, MPH, DABOP' },
     { id: 'dp-bf2', team: 'Dental Providers', title: 'Dental Provider', location: ['Bellevue', 'Federal Way'], person: 'Rattan Bains, DMD' },
 
@@ -91,11 +91,6 @@ window.SEATS = [
 
     // Pending placement: people whose seat is not final yet, shown in a box beside Management.
     // Give each one `openItem` (its number in OPEN_ITEMS) and a ['um', id, 'pending'] link. None at the moment.
-
-    // Medical: its own team, shown beside the main chart.
-    { id: 'md', team: 'Medical', title: 'Medical Director', location: 'Silverdale', person: 'Joseph G Smith, DNP' },
-    { id: 'med-ma1', team: 'Medical', title: 'Medical Assistant', location: 'Silverdale', person: 'Laetixia Dujon' },
-    { id: 'med-ma2', team: 'Medical', title: 'Medical Assistant', location: 'Silverdale', person: 'Mary Abastillas' }
 ];
 
 // Reporting lines: [from, to, style]. 'um' is the Management box.
@@ -129,19 +124,17 @@ window.SEAT_LINKS = [
     ['bl-sup', 'bl-lead', 'report'],
     ['bl-lead', 'bl-1', 'lead'], ['bl-lead', 'bl-2', 'lead'], ['bl-lead', 'bl-3', 'lead'], ['bl-lead', 'bl-4', 'lead'],
 
-    ['dd', 'dp-sd1', 'report'], ['dd', 'dp-sd2', 'report'], ['dd', 'dp-sd3', 'report'],
+    ['dd', 'dp-sd1', 'report'], ['dd', 'dp-sd3', 'report'], ['dd', 'dp-bv1', 'report'],
     ['dd', 'dp-bf1', 'report'], ['dd', 'dp-bf2', 'report'],
 
-    ['rec-sup', 'rec-1', 'report'],
-
-    ['md', 'med-ma1', 'report'], ['md', 'med-ma2', 'report']
+    ['rec-sup', 'rec-1', 'report']
 ];
 
 // Open items: dashed TBD placeholders on the chart, listed at the bottom.
 window.OPEN_ITEMS = [];
 
 // People named in the open items who have no seat yet: listed in the roster drawer so they can be placed once decided.
-window.PENDING_PEOPLE = ['Dayton'];
+window.PENDING_PEOPLE = [];
 
 window.FOOTNOTES = [];
 
