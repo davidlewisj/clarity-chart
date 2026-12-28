@@ -147,7 +147,9 @@ if (typeof window.SEATS === 'undefined') {
             t.seats.forEach(s => {
                 const tr = document.createElement('tr');
                 const where = s.location ? ', ' + (Array.isArray(s.location) ? s.location.join(' / ') : s.location) : '';
-                tr.appendChild(cell('role', s.title + where + (s.mark || '')));
+                const role = cell('role', s.title + where + (s.mark || '') + (s.openItem ? ` (open item ${s.openItem})` : ''));
+                if (s.openItem) role.insertAdjacentHTML('afterbegin', '<span class="tbdtag">TBD</span>');
+                tr.appendChild(role);
                 const p = document.createElement('td');
                 p.className = 'person';
                 const name = placements[s.id];
@@ -172,25 +174,7 @@ if (typeof window.SEATS === 'undefined') {
             cols.appendChild(wrap);
         });
 
-        // Open items: people whose seat is not final yet.
-        const tbd = document.createElement('div');
-        tbd.className = 'team';
-        tbd.innerHTML = '<h2>Open items (not on the chart yet)</h2>';
-        const table = document.createElement('table');
-        OPEN_ITEMS.forEach((o, i) => {
-            const tr = document.createElement('tr');
-            const r = document.createElement('td');
-            r.className = 'role';
-            r.innerHTML = '<span class="tbdtag">TBD</span>';
-            r.appendChild(document.createTextNode(`${o.label} (open item ${i + 1})`));
-            tr.appendChild(r);
-            tr.appendChild(cell('person', o.people));
-            table.appendChild(tr);
-        });
-        tbd.appendChild(table);
-        cols.appendChild(tbd);
-
-        // Names on the drawer roster that are not on the chart (open-item people are listed above).
+        // Names on the drawer roster that are not on the chart.
         const placedNames = Object.values(placements);
         const rosterNames = [];
         [...SEATS.map(s => s.person), ...(edits.added || []).map(a => a.name)].forEach(n => {
@@ -215,6 +199,7 @@ if (typeof window.SEATS === 'undefined') {
         const n = document.getElementById('notes');
         n.innerHTML = '';
         FOOTNOTES.forEach(f => { const el = document.createElement('p'); el.textContent = `${f.mark} ${f.text}`; n.appendChild(el); });
+        OPEN_ITEMS.forEach((o, i) => { const el = document.createElement('p'); el.textContent = `TBD ${i + 1} (open item): ${o.text}`; n.appendChild(el); });
         notes.forEach((text, i) => { const el = document.createElement('p'); el.textContent = `†${i + 1} ${text}`; n.appendChild(el); });
         const tip = document.createElement('p');
         tip.className = 'muted';
