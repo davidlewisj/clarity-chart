@@ -17,7 +17,7 @@
         --ink: #2B2B29;
         --seat-w: 200px;
         --title-size: 12.5px;
-        --slot-h: 72px;
+        --slot-h: 50px;
         --col-gap: 44px;
         --row-gap: 66px;
         --bus-drop: 16px;
@@ -42,7 +42,7 @@
     .header h1 { margin: 0; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 36px; color: var(--navy); line-height: 1; }
     .header p { margin: 7px 0 0; font-size: 16px; letter-spacing: .02em; }
 
-    .body { position: relative; padding-left: 14px; padding-right: 14px; padding-bottom: 6px; }
+    .body { position: relative; padding-left: 14px; padding-right: 44px; padding-bottom: 6px; }
     .lines { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 1; }
 
     /* Top row: Visionary over Management in the middle, Pending placement (when any) on the left. */
@@ -61,7 +61,7 @@
     /* Management seats use the same card size as every other seat. */
 
     .band { width: max-content; display: grid; column-gap: var(--col-gap); row-gap: var(--row-gap); position: relative; z-index: 2; justify-content: start; }
-    .band + .band { margin-top: 64px; }
+    .band + .band { margin-top: 76px; }
 
     .seat { width: var(--seat-w); background: #fff; border: 1.5px solid #b9c3cf; border-top: 4px solid #dde3ea; border-radius: 6px; position: relative; align-self: start; justify-self: center; }
     .seat .t { font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: var(--title-size); line-height: 1.25; color: var(--navy); padding: 5px 7px 4px; height: calc(var(--title-size) * 3.75 + 9px); overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; border-bottom: 1px dashed #d3d9e1; }
@@ -161,6 +161,22 @@
         .seat .slot .placed { border-color: #d3d9e1; }
         .seat .slot .placed button { display: none; }
     }
+
+    /* Cards: the person's name first, the seat title under it, and a colored stripe on the left for the tier
+       (navy = supervisors and managers, cyan = leads, grey = everyone else). Vacant seats are dashed and say Open. */
+    .seat { border: 1px solid #e3e7ec; border-left: 4px solid #c9d2dc; border-radius: 8px; box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 3px 8px rgba(16, 24, 40, .07); }
+    .seat.sup { border-color: #e3e7ec; border-left: 4px solid var(--navy); }
+    .seat.lead { border-color: #e3e7ec; border-left: 4px solid var(--cyan); }
+    .seat .t, .um .seat .t, .seat.sup .t, .seat.lead .t { background: none; border: 0; border-radius: 0; height: calc(var(--title-size) * 2.6 + 10px); padding: 0 10px 10px; align-items: flex-start; font-family: 'Archivo Narrow', sans-serif; font-weight: 600; font-size: calc(var(--title-size) * 1.12); line-height: 1.15; color: #3d5a80; }
+    .seat .slot { height: var(--slot-h); padding: 10px 10px 4px; }
+    .seat .slot .placed { border: 0; background: none; padding: 0; border-radius: 0; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: calc(var(--title-size) * 1.2); line-height: 1.2; color: var(--ink); text-align: center; justify-content: center; cursor: grab; }
+    .seat .slot .placed button { visibility: hidden; }
+    .seat:hover .slot .placed button { visibility: visible; }
+    .seat:focus-within .slot .placed button { visibility: visible; }
+    @media (hover: none) { .seat .slot .placed button { visibility: visible; } }
+    .seat.vacant { background: #f8fafc; border: 1px dashed #b9c3cf; border-left: 4px dashed #b9c3cf; box-shadow: none; }
+    .seat.vacant .t { color: #6b7785; }
+    .seat.vacant .slot::after { content: 'Open'; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: calc(var(--title-size) * 0.9); letter-spacing: .14em; text-transform: uppercase; color: #9aa4b0; }
 </style>
 </head>
 <body>
@@ -230,6 +246,7 @@
             </div>
 
             <div class="band" id="band1"></div>
+            <div class="band" id="band2"></div>
         </div>
 
         <div class="bottom" id="bottom">
@@ -313,8 +330,7 @@ if (typeof window.SEATS === 'undefined') {
 
     const seatById = Object.fromEntries(SEATS.map(s => [s.id, s]));
 
-    document.getElementById('doc-sub').textContent =
-        `${CHART_META.org} · Effective ${CHART_META.effective} · Reprinted quarterly`;
+    document.getElementById('doc-sub').textContent = CHART_META.org;
     document.getElementById('footnotes').textContent = FOOTNOTES.map(f => `${f.mark} ${f.text}`).join('  ');
     const ol = document.getElementById('open-items');
     OPEN_ITEMS.forEach(o => { const li = document.createElement('li'); li.textContent = o.text; ol.appendChild(li); });
@@ -331,7 +347,7 @@ if (typeof window.SEATS === 'undefined') {
         const el = document.createElement('div');
         el.className = 'seat' + (kind ? ' ' + kind : '');
         el.dataset.id = id;
-        el.innerHTML = `<div class="t"><span></span></div><div class="slot"></div>`;
+        el.innerHTML = `<div class="slot"></div><div class="t"><span></span></div>`;
         el.querySelector('.t span').textContent = s.title;
         if (s.openItem) {
             const tbd = document.createElement('span');
@@ -370,8 +386,9 @@ if (typeof window.SEATS === 'undefined') {
     document.querySelectorAll('.side-box .seat .loc').forEach(tag => tag.remove());
 
     // Grid placement: [id, col, row, kind, colSpan]. Rows: 1 = supervisors/managers, 2 = leads, 3+ = team seats.
-    // One band so every tier sits on one line. Groups that would run too wide stack in a column.
-    const BAND1 = { cols: 17, rows: 7, items: [
+    // Two rows of departments keep the chart close to the page's shape so it prints larger. Long stacks run two
+    // cards wide under a lead that spans both columns.
+    const BAND1 = { cols: 10, rows: 5, items: [
         ['fo-mgr', 1, 1, 'sup', 5],
         ['fo-bv-lead', 1, 2, 'lead'], ['fo-fw-lead', 2, 2, 'lead'], ['fo-sd-lead', 3, 2, 'lead'], ['fo-nps-lead', 4, 2, 'lead'],
         ['fo-bv-rec1', 1, 3], ['fo-bv-rec2', 1, 4],
@@ -381,19 +398,21 @@ if (typeof window.SEATS === 'undefined') {
         ['fo-sched', 5, 3], ['fo-va1', 5, 4], ['fo-va2', 5, 5],
         ['tc-sup', 6, 1, 'sup'], ['tc-bv', 6, 3], ['tc-fw', 6, 4],
         ['ins-lead', 7, 2, 'lead'], ['ins-1', 7, 3],
-        ['cl-sup', 8, 1, 'sup', 4],
-        ['cl-bv-lead', 8, 2, 'lead'], ['cl-bv-a1', 8, 3], ['cl-bv-a2', 8, 4],
-        ['cl-lead', 9, 2, 'lead'], ['cl-sd-a1', 9, 3], ['cl-sd-a2', 9, 4], ['cl-sd-a3', 9, 5], ['cl-sd-a4', 9, 6], ['cl-sd-a5', 9, 7],
-        ['cl-fw-lead', 10, 2, 'lead'], ['cl-fw-a1', 10, 3], ['cl-fw-a2', 10, 4],
-        ['cl-remote', 11, 3],
-        ['bl-sup', 12, 1, 'sup'],
-        ['bl-lead', 12, 2, 'lead'], ['bl-1', 12, 3], ['bl-2', 12, 4], ['bl-3', 12, 5], ['bl-4', 12, 6],
-        ['dd', 13, 1, 'sup', 3],
-        ['dp-sd1', 13, 3], ['dp-sd3', 13, 4],
-        ['dp-bv1', 14, 3],
-        ['dp-bf1', 15, 3], ['dp-bf2', 15, 4],
-        ['rec-sup', 16, 1, 'sup'], ['rec-1', 16, 3],
-        ['sa-liaison', 17, 3], ['sa-ap', 17, 4], ['sa-lab', 17, 5], ['sa-va', 17, 6]
+        ['rec-sup', 8, 1, 'sup'], ['rec-1', 8, 3],
+        ['sa-liaison', 9, 3], ['sa-ap', 10, 3], ['sa-lab', 9, 4], ['sa-va', 10, 4]
+    ]};
+    const BAND2 = { cols: 10, rows: 5, items: [
+        ['cl-sup', 1, 1, 'sup', 5],
+        ['cl-bv-lead', 1, 2, 'lead'], ['cl-bv-a1', 1, 3], ['cl-bv-a2', 1, 4],
+        ['cl-lead', 2, 2, 'lead', 2], ['cl-sd-a1', 2, 3], ['cl-sd-a2', 3, 3], ['cl-sd-a3', 2, 4], ['cl-sd-a4', 3, 4], ['cl-sd-a5', 2, 5],
+        ['cl-fw-lead', 4, 2, 'lead'], ['cl-fw-a1', 4, 3], ['cl-fw-a2', 4, 4],
+        ['cl-remote', 5, 3],
+        ['bl-sup', 6, 1, 'sup', 2],
+        ['bl-lead', 6, 2, 'lead', 2], ['bl-1', 6, 3], ['bl-2', 7, 3], ['bl-3', 6, 4], ['bl-4', 7, 4],
+        ['dd', 8, 1, 'sup', 3],
+        ['dp-sd1', 8, 3], ['dp-sd3', 8, 4],
+        ['dp-bv1', 9, 3],
+        ['dp-bf1', 10, 3], ['dp-bf2', 10, 4]
     ]};
 
     const buildBand = (el, spec) => {
@@ -409,11 +428,15 @@ if (typeof window.SEATS === 'undefined') {
         });
     };
     buildBand(document.getElementById('band1'), BAND1);
+    buildBand(document.getElementById('band2'), BAND2);
 
     // Show a location tag once per line: hide it on a card directly below one with the same location.
     const sameLocation = (a, b) => [].concat(a || []).join('|') === [].concat(b || []).join('|');
+    // A card that spans columns counts as being above each of them.
     const byColumn = {};
-    BAND1.items.forEach(([id, col, row]) => { (byColumn[col] = byColumn[col] || []).push({ id, row }); });
+    [['a', BAND1], ['b', BAND2]].forEach(([band, spec]) => spec.items.forEach(([id, col, row, , span]) => {
+        for (let c = col; c < col + (span || 1); c++) (byColumn[band + c] = byColumn[band + c] || []).push({ id, row });
+    }));
     Object.values(byColumn).forEach(cells => {
         cells.sort((a, b) => a.row - b.row);
         cells.forEach((cell, i) => {
@@ -444,6 +467,10 @@ if (typeof window.SEATS === 'undefined') {
         const colGap = parseFloat(cs.getPropertyValue('--col-gap'));
         const busDrop = parseFloat(cs.getPropertyValue('--bus-drop'));
         const band1 = R(document.getElementById('band1'));
+        const band2 = R(document.getElementById('band2'));
+        // Lines from Management to the second row run down the right edge, then across above that row.
+        const trunkX = Math.max(band1.r, band2.r) + 22;
+        const bus2 = band2.t - 38;
         const um = R(node('um'));
 
         const svg = document.getElementById('lines');
@@ -452,10 +479,10 @@ if (typeof window.SEATS === 'undefined') {
         svg.innerHTML = '';
 
         // Group children by parent+column so stacked children share a rail.
-        const columnKey = (r) => Math.round(r.l);
+        const columnKey = (r, id) => { const band = node(id).closest('.band'); return (band ? band.id : 'top') + ':' + Math.round(r.l); };
         const groups = {};
         LINKS.forEach(([from, to]) => {
-            const k = from + '|' + columnKey(R(node(to)));
+            const k = from + '|' + columnKey(R(node(to)), to);
             (groups[k] = groups[k] || []).push(to);
         });
 
@@ -478,11 +505,12 @@ if (typeof window.SEATS === 'undefined') {
         LINKS.forEach(([from, to, style]) => {
             const p = R(node(from));
             const c = R(node(to));
-            const stacked = groups[from + '|' + columnKey(c)].length > 1;
+            const stacked = groups[from + '|' + columnKey(c, to)].length > 1;
             let d;
             if (from === 'um') {
                 const bus1 = um.b + (band1.t - um.b) / 2;
                 d = `M${um.cx},${um.b} V${bus1}`;
+                if (node(to).closest('#band2')) d += ` H${trunkX} V${bus2}`;
                 d += stacked ? ` H${c.l - 7} V${c.cy} H${c.l}` : ` H${c.cx} V${c.t}`;
             } else {
                 // Short bus under the parent leaves a long drop, so a location tag can sit midway on it.
@@ -586,11 +614,11 @@ if (typeof window.SEATS === 'undefined') {
 
     // Size the chart to its columns so the bottom strip can't widen it on large sheets.
     const sizeChart = () => {
-        const band = document.getElementById('band1');
+        const bandWidth = Math.max(...['band1', 'band2'].map(id => document.getElementById(id).scrollWidth));
         const body = getComputedStyle(document.getElementById('body'));
         const chart = document.getElementById('chart');
         const chartPad = getComputedStyle(chart);
-        chart.style.width = (band.scrollWidth + parseFloat(body.paddingLeft) + parseFloat(body.paddingRight)
+        chart.style.width = (bandWidth + parseFloat(body.paddingLeft) + parseFloat(body.paddingRight)
             + parseFloat(chartPad.paddingLeft) + parseFloat(chartPad.paddingRight)) + 'px';
     };
     const go = () => { sizeChart(); draw(); fit(); window.dispatchEvent(new Event('chart-ready')); };
@@ -722,6 +750,7 @@ if (typeof window.SEATS === 'undefined') {
         return isNaN(d) ? '' : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     };
     function renderStatus() {
+        renderHeader();
         let kind = 'ok', text, button = '';
         if (saving) { kind = 'busy'; text = 'Saving for everyone\u2026'; }
         else if (statusNote) { kind = statusNote.kind; text = statusNote.text; if (state.dirty) button = 'Try again'; }
@@ -848,6 +877,7 @@ if (typeof window.SEATS === 'undefined') {
             const slot = seat.querySelector('.slot');
             slot.innerHTML = '';
             const name = placements[seat.dataset.id];
+            seat.classList.toggle('vacant', !name);
             if (!name) return;
             const tag = document.createElement('div');
             tag.className = 'placed';
@@ -864,7 +894,16 @@ if (typeof window.SEATS === 'undefined') {
             slot.appendChild(tag);
         });
     };
-    const render = () => { renderSeats(); renderList(); };
+    // Header: when the names were last changed and how many seats are filled. Unsaved changes count as today.
+    function renderHeader() {
+        const filled = SEATS.filter(s => placements[s.id]).length;
+        const when = state.dirty ? new Date() : (state.updatedAt ? new Date(state.updatedAt) : null);
+        const parts = [CHART_META.org];
+        if (when && !isNaN(when)) parts.push('Updated ' + when.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }));
+        parts.push(`${filled} of ${SEATS.length} seats filled`, `${SEATS.length - filled} open`);
+        document.getElementById('doc-sub').textContent = parts.join(' \u00b7 ');
+    }
+    const render = () => { renderSeats(); renderList(); renderHeader(); };
 
     // Pointer-based drag so it works with mouse, pen and touch.
     let drag = null;
